@@ -374,16 +374,16 @@ button { border: 0; outline: none; font-family: inherit; }
           <div class="task-icon">🎁</div>
           <div class="task-info">
             <div class="task-title">Daily Reward</div>
-            <div class="task-desc">Har kuni +100 UZCOIN</div>
+            <div class="task-desc">1–7 kunlik bonuslar: 1 000 dan 100 000 gacha</div>
           </div>
-          <button class="task-btn" onclick="claimDaily()">+100</button>
+          <button class="task-btn" onclick="claimDaily()">Claim</button>
         </div>
 
         <div class="card task-card">
           <div class="task-icon">👥</div>
           <div class="task-info">
             <div class="task-title">Invite Friends</div>
-            <div class="task-desc">Har bir do‘st uchun +500</div>
+            <div class="task-desc">Har bir do‘st uchun +100 000</div>
           </div>
           <button class="task-btn" onclick="showScreen('friends')">Invite</button>
         </div>
@@ -433,8 +433,8 @@ button { border: 0; outline: none; font-family: inherit; }
         <div class="card daily-card">
           <div class="daily-icon">🎁</div>
           <div class="boost-title">Daily Reward</div>
-          <div class="boost-desc">Kuniga bir marta +100 UZCOIN</div>
-          <button class="daily-btn" id="dailyBtn" onclick="claimDaily()">Claim +100</button>
+          <div class="boost-desc">1-kun 1 000 • 2-kun 5 000 • 3-kun 15 000 • 4-kun 30 000 • 5-kun 50 000 • 6-kun 70 000 • 7-kun 100 000</div>
+          <button class="daily-btn" id="dailyBtn" onclick="claimDaily()">Claim</button>
         </div>
       </div>
     </section>
@@ -1019,7 +1019,7 @@ async function claimDaily() {
     }
 
     if (data.user) applyUser(data.user);
-    showToast("🎁 +100 UZCOIN!");
+    showToast(`🎁 ${Number(data.reward || 0).toLocaleString("en-US")} UZCOIN olindi! (${data.day || 1}/7-kun)`);
 
   } catch (error) {
     console.error(error);
@@ -1217,4 +1217,4 @@ async function init() {
 init();
 </script>
 </body>
-      </html>
+  </html>
