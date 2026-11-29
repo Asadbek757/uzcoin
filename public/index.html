@@ -231,12 +231,13 @@ button { border: 0; outline: none; font-family: inherit; }
 .coin-img-icon { display: block; margin: 0 auto; background: var(--coin-img) center / 100% 100% no-repeat; border-radius: 50%; }
 
 /* 3D NAV ICONS */
-.nav-icon { display: block; width: 60px; height: 56px; line-height: 0; font-size: 0; }
-.nav-icon img { width: 100%; height: 100%; object-fit: cover; object-position: center 52%; pointer-events: none; transition: transform .15s ease; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.nav-icon { display: block; height: 52px; line-height: 0; font-size: 0; }
+.ni { position: relative; display: block; height: 100%; margin: 0 auto; overflow: hidden; transition: transform .15s ease; }
+.ni img { position: absolute; max-width: none; height: auto; pointer-events: none; width: calc(var(--w) / var(--cw) * 100%); left: calc(var(--x) / var(--cw) * -100%); top: calc(var(--y) / var(--ch) * -100%); }
 .nav-btn > span:not(.nav-icon) { display: none; }
-.nav-btn.active .nav-icon img { transform: scale(1.12); }
+.nav-btn.active .ni { transform: scale(1.1); }
 .cup-svg { display: inline-block; vertical-align: middle; }
-@media (max-width:360px) { .nav-icon { width: 52px; height: 50px; } }
+@media (max-width:360px) { .nav-icon { height: 46px; } }
 </style>
 </head>
 <body>
@@ -504,22 +505,22 @@ button { border: 0; outline: none; font-family: inherit; }
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-btn" id="friendsNav" onclick="showScreen('friends')">
-      <span class="nav-icon"><img src="/icons/icons/friends.png" alt=""></span><span>Friends</span>
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:340/362;--w:348;--x:4;--cw:340;--y:167;--ch:362"><img src="/icons/icons/friends.png" alt=""></span></span><span>Friends</span>
     </button>
     <button class="nav-btn active" id="homeNav" onclick="showScreen('home')">
-      <span class="nav-icon"><img src="/icons/icons/home.png" alt=""></span><span>Home</span>
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:296/356;--w:305;--x:4;--cw:296;--y:160;--ch:356"><img src="/icons/icons/home.png" alt=""></span></span><span>Home</span>
     </button>
     <button class="nav-btn" id="rankNav" onclick="showScreen('rank')">
-      <span class="nav-icon"><img src="/icons/icons/liga.png" alt=""></span><span>Liga</span>
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:325/378;--w:335;--x:4;--cw:325;--y:191;--ch:378"><img src="/icons/icons/liga.png" alt=""></span></span><span>Liga</span>
     </button>
     <button class="nav-btn" id="earnNav" onclick="showScreen('earn')">
-      <span class="nav-icon"><img src="/icons/icons/earn.png" alt=""></span><span>Earn</span>
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:293/366;--w:301;--x:4;--cw:293;--y:183;--ch:366"><img src="/icons/icons/earn.png" alt=""></span></span><span>Earn</span>
     </button>
     <button class="nav-btn" id="boostNav" onclick="showScreen('boost')">
-      <span class="nav-icon"><img src="/icons/icons/boosts.png" alt=""></span><span>Boosts</span>
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:307/359;--w:317;--x:5;--cw:307;--y:90;--ch:359"><img src="/icons/icons/boosts.png" alt=""></span></span><span>Boosts</span>
     </button>
     <button class="nav-btn" id="profileNav" onclick="showScreen('profile')">
-      <span class="nav-icon"><img src="/icons/icons/profile.png" alt=""></span><span>Profile</span>
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:283/363;--w:290;--x:3;--cw:283;--y:162;--ch:363"><img src="/icons/icons/profile.png" alt=""></span></span><span>Profile</span>
     </button>
   </nav>
 </div>
@@ -1243,4 +1244,4 @@ async function init() {
 init();
 </script>
 </body>
-</html>
+  </html>
