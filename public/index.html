@@ -756,57 +756,20 @@ function updateAll() {
   updateAvatars();
 }
 
-/* 3D LEAGUE CUPS (SVG) */
-const LEAGUE_PALETTES = {
-  BRONZE:   { l: "#ffd0a0", m: "#d2742f", d: "#6b300e", o: "#4a1f08" },
-  SILVER:   { l: "#ffffff", m: "#b4bdcc", d: "#5b6578", o: "#3b4458" },
-  GOLD:     { l: "#fff3a8", m: "#ffb800", d: "#8a4a00", o: "#5e3000" },
-  PLATINUM: { l: "#d4fffb", m: "#00c8cc", d: "#006070", o: "#00404d" },
-  DIAMOND:  { l: "#cfe8ff", m: "#2e82ff", d: "#0f2a9a", o: "#0a1c6b" },
-  MASTER:   { l: "#f5d0ff", m: "#aa46eb", d: "#4a0a85", o: "#32065c" },
-  LEGEND:   { l: "#fff3a8", m: "#ffb000", d: "#9a4a00", o: "#5e2a00", base: ["#ff9a3c", "#e2381c", "#8f1a0a"], star: true }
+const LEAGUE_CUPS = {
+  BRONZE:   "hue-rotate(-14deg) saturate(1.3) contrast(1.15) brightness(.85) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  SILVER:   "saturate(0) contrast(1.2) brightness(1.1) drop-shadow(0 0 2px rgba(220,230,255,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  GOLD:     "saturate(1.2) contrast(1.1) brightness(1.02) drop-shadow(0 0 2px rgba(255,200,0,.4)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  PLATINUM: "hue-rotate(125deg) saturate(1.4) contrast(1.1) brightness(1.0) drop-shadow(0 0 3px rgba(0,200,190,.45)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  DIAMOND:  "hue-rotate(190deg) saturate(1.6) contrast(1.1) brightness(1.0) drop-shadow(0 0 3px rgba(40,130,255,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  MASTER:   "hue-rotate(235deg) saturate(1.4) contrast(1.1) brightness(1.0) drop-shadow(0 0 3px rgba(170,70,230,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  LEGEND:   "saturate(1.5) contrast(1.15) brightness(1.1) drop-shadow(0 0 5px rgba(255,150,0,.7)) drop-shadow(0 2px 2px rgba(0,0,0,.5))"
 };
 
-let cupUid = 0;
-
 function leagueIconHtml(item, size) {
-  const key = String((item && item.name) || "").toUpperCase();
-  const p = LEAGUE_PALETTES[key] || LEAGUE_PALETTES.BRONZE;
-  const id = "cup" + (++cupUid);
-  const b = p.base || [p.l, p.m, p.d];
-  const px = Math.round(size * 1.08);
-  const glow = p.star ? "drop-shadow(0 0 5px rgba(255,176,0,.65)) " : "";
-  const star = p.star
-    ? `<polygon points="50,27 53,34.5 61,35 55,40 57,48 50,43.5 43,48 45,40 39,35 47,34.5" fill="#fff6c4" stroke="${p.o}" stroke-width="1" stroke-linejoin="round" opacity=".95"/>`
-    : "";
-  return `<span class="league-cup" style="width:${px}px;height:${px}px;filter:${glow}drop-shadow(0 2px 2px rgba(0,0,0,.45))">` +
-  `<svg class="cup-svg" width="${px}" height="${px}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">` +
-  `<defs>` +
-    `<linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${p.d}"/><stop offset=".22" stop-color="${p.m}"/><stop offset=".42" stop-color="${p.l}"/><stop offset=".68" stop-color="${p.m}"/><stop offset="1" stop-color="${p.d}"/></linearGradient>` +
-    `<linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>` +
-    `<linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.l}"/><stop offset=".5" stop-color="${p.m}"/><stop offset="1" stop-color="${p.d}"/></linearGradient>` +
-    `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b[0]}"/><stop offset=".5" stop-color="${b[1]}"/><stop offset="1" stop-color="${b[2]}"/></linearGradient>` +
-  `</defs>` +
-  `<path d="M27 17 C6 14 6 44 34 48" fill="none" stroke="${p.o}" stroke-width="7.5" stroke-linecap="round"/>` +
-  `<path d="M73 17 C94 14 94 44 66 48" fill="none" stroke="${p.o}" stroke-width="7.5" stroke-linecap="round"/>` +
-  `<path d="M27 17 C6 14 6 44 34 48" fill="none" stroke="url(#${id}a)" stroke-width="5" stroke-linecap="round"/>` +
-  `<path d="M73 17 C94 14 94 44 66 48" fill="none" stroke="url(#${id}a)" stroke-width="5" stroke-linecap="round"/>` +
-  `<path d="M24 22 C14 24 14 38 30 44" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>` +
-  `<path d="M42 60 H58 L60.5 74 H39.5 Z" fill="url(#${id}h)" stroke="${p.o}" stroke-width="1.2" stroke-linejoin="round"/>` +
-  `<path d="M26 13 C27 43 37 58 50 61 C63 58 73 43 74 13 Z" fill="url(#${id}h)" stroke="${p.o}" stroke-width="1.5" stroke-linejoin="round"/>` +
-  `<path d="M26 13 C27 43 37 58 50 61 C63 58 73 43 74 13 Z" fill="url(#${id}v)"/>` +
-  `<ellipse cx="50" cy="13" rx="24.5" ry="6" fill="url(#${id}a)" stroke="${p.o}" stroke-width="1.4"/>` +
-  `<ellipse cx="50" cy="13.6" rx="20" ry="4" fill="${p.d}" opacity=".7"/>` +
-  `<ellipse cx="50" cy="12.2" rx="20" ry="2" fill="#000" opacity=".25"/>` +
-  `<path d="M31 21 C32 37 37 47 44 54 C40 45 38 35 37 22 Z" fill="#fff" opacity=".65"/>` +
-  `<circle cx="35.5" cy="18.5" r="1.8" fill="#fff" opacity=".9"/>` +
-  star +
-  `<ellipse cx="50" cy="61" rx="9" ry="3" fill="url(#${id}a)" stroke="${p.o}" stroke-width="1"/>` +
-  `<path d="M35 74 H65 L68.5 82 H31.5 Z" fill="url(#${id}b)" stroke="${p.o}" stroke-width="1.2" stroke-linejoin="round"/>` +
-  `<rect x="25" y="82" width="50" height="11" rx="3.5" fill="url(#${id}b)" stroke="${p.o}" stroke-width="1.4"/>` +
-  `<rect x="28" y="83.5" width="44" height="2.2" rx="1.1" fill="#fff" opacity=".45"/>` +
-  `<rect x="38" y="86.5" width="24" height="3.6" rx="1.4" fill="#000" opacity=".28"/>` +
-  `</svg></span>`;
+  const filter = LEAGUE_CUPS[String((item && item.name) || "").toUpperCase()];
+  const safeFilter = filter || "none";
+  return `<span class="league-cup" style="font-size:${size}px;filter:${safeFilter}">🏆</span>`;
 }
 
 /* TOP */
