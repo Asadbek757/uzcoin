@@ -259,6 +259,41 @@ button { border: 0; outline: none; font-family: inherit; }
 .lm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .lm-title { font-size: 20px; font-weight: 900; }
 .lm-close { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.1); color: white; font-size: 18px; }
+/* CLANS */
+.clan-head { display: flex; align-items: center; gap: 14px; }
+.clan-avatar { width: 66px; height: 66px; flex-shrink: 0; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ffd532,#e58600); font-size: 28px; font-weight: 900; }
+.clan-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.clan-info { min-width: 0; flex: 1; }
+.clan-name { font-size: 21px; font-weight: 950; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.clan-sub { margin-top: 3px; font-size: 13px; color: rgba(255,255,255,.6); font-weight: 700; }
+.clan-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.clan-stat { padding: 10px 4px; border-radius: 14px; background: rgba(255,255,255,.05); text-align: center; }
+.clan-stat b { display: block; font-size: 16px; font-weight: 900; color: #ffd33a; }
+.clan-stat span { font-size: 11px; color: rgba(255,255,255,.55); font-weight: 700; }
+.clan-actions { display: flex; gap: 8px; margin-top: 12px; }
+.clan-btn { flex: 1; padding: 11px 6px; border-radius: 14px; font-size: 13px; font-weight: 850; color: white; background: rgba(255,255,255,.1); }
+.clan-btn.primary { background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; }
+.clan-btn.danger { color: #ff8a8a; }
+.clan-members-title { margin: 14px 0 2px; font-size: 14px; font-weight: 900; }
+.clan-member { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; font-weight: 800; }
+.clan-member .cm-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.clan-member .cm-earned { color: #ffd33a; }
+.clan-empty { text-align: center; padding: 6px 0 2px; }
+.clan-empty p { margin: 0 0 12px; color: rgba(255,255,255,.6); font-size: 14px; }
+.join-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 900; background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; flex-shrink: 0; }
+.rank-row.mine { background: rgba(255,200,40,.08); border-radius: 14px; }
+.row-sub { font-size: 11px; color: rgba(255,255,255,.5); font-weight: 700; margin-top: 1px; }
+.cc-photo-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.cc-photo { width: 84px; height: 84px; border-radius: 24px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08); font-size: 32px; cursor: pointer; }
+.cc-photo img { width: 100%; height: 100%; object-fit: cover; }
+.cc-hint { font-size: 12px; color: rgba(255,255,255,.5); }
+.cc-input { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: white; font-size: 16px; font-weight: 700; outline: none; user-select: text; }
+.cc-btn { width: 100%; margin-top: 12px; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; }
+.cc-btn:disabled { opacity: .5; }
+.cd-tabs { display: flex; gap: 6px; margin: 12px 0 6px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.06); }
+.cd-tab { flex: 1; padding: 9px 4px; border-radius: 11px; font-size: 13px; font-weight: 850; color: rgba(255,255,255,.6); background: transparent; }
+.cd-tab.active { background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; }
+.rank-row.clickable { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -304,25 +339,22 @@ button { border: 0; outline: none; font-family: inherit; }
 <div id="app">
   <div class="app-content">
 
-    <!-- TOP USER -->
-    <div class="top-user">
+    <!-- TOP CLAN -->
+    <div class="top-user" id="topClanPanel" onclick="onTopClanTap()" style="cursor:pointer;">
       <div class="user-left">
         <div class="avatar-small">
-          <img id="topAvatarImage" alt="">
-          <span id="topAvatarInitial">U</span>
+          <img id="topClanImage" alt="">
+          <span id="topClanInitial">🛡️</span>
         </div>
         <div class="user-info">
-          <div class="user-name" id="topUserName">Player</div>
+          <div class="user-name" id="topClanName">Klan yo‘q</div>
           <div class="user-balance">
             <span class="tiny-coin">U</span>
-            <span id="topUserBalance">0</span>
+            <span id="topClanCoins">0</span>
           </div>
         </div>
       </div>
-      <div class="top-league">
-        <span class="league-icon" id="topLeagueIcon">🥉</span>
-        <span id="topLeagueName">BRONZE</span>
-      </div>
+      <div class="top-league" id="topClanLeague"></div>
     </div>
 
     <!-- HOME -->
@@ -469,24 +501,22 @@ button { border: 0; outline: none; font-family: inherit; }
       </div>
     </section>
 
-    <!-- RANK -->
+    <!-- RANK / CLANS -->
     <section id="rankScreen" class="screen">
       <div class="page">
-        <div class="page-title">Rank</div>
-        <div class="page-subtitle">UZCOIN reytingi va ligalar.</div>
+        <div class="page-title">Klanlar</div>
+        <div class="page-subtitle">Klan yarating yoki qo‘shiling va birga yuqoriga chiqing.</div>
 
-        <div class="card league-big">
-          <div class="league-big-icon" id="rankLeagueIcon">🥉</div>
-          <div class="league-big-name" id="rankLeagueName">BRONZE</div>
+        <div class="card" id="clanCard">
+          <div style="text-align:center;padding:14px;color:rgba(255,255,255,.45);">Loading...</div>
         </div>
 
         <div class="card">
-          <div style="font-size:17px;font-weight:900;margin-bottom:4px;">🏆 Leaderboard</div>
+          <div style="font-size:17px;font-weight:900;margin-bottom:4px;">🏆 Top 100 klan</div>
           <div id="rankList">
             <div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Loading...</div>
           </div>
         </div>
-
       </div>
     </section>
 
@@ -523,12 +553,47 @@ button { border: 0; outline: none; font-family: inherit; }
   <div id="leaguesModal" class="lm-overlay" onclick="closeLeagues()">
     <div class="lm-sheet" onclick="event.stopPropagation()">
       <div class="lm-head">
-        <div class="lm-title">🏅 Leagues</div>
+        <div class="lm-title" id="lmTitle">🏅 Leagues</div>
         <button class="lm-close" onclick="closeLeagues()">✕</button>
       </div>
       <div id="leagueList"></div>
     </div>
   </div>
+
+  <!-- CLAN DETAIL MODAL -->
+  <div id="clanDetailModal" class="lm-overlay" onclick="closeClanDetail()">
+    <div class="lm-sheet" style="height:85vh;" onclick="event.stopPropagation()">
+      <div class="lm-head">
+        <div class="lm-title" id="cdTitle">Klan</div>
+        <button class="lm-close" onclick="closeClanDetail()">✕</button>
+      </div>
+      <div id="cdHead"></div>
+      <div class="cd-tabs">
+        <button class="cd-tab active" data-period="day" onclick="setClanPeriod('day')">Kunlik</button>
+        <button class="cd-tab" data-period="week" onclick="setClanPeriod('week')">Haftalik</button>
+        <button class="cd-tab" data-period="month" onclick="setClanPeriod('month')">Oylik</button>
+      </div>
+      <div id="cdList"></div>
+    </div>
+  </div>
+
+  <!-- CLAN CREATE MODAL -->
+  <div id="clanCreateModal" class="lm-overlay" onclick="closeCreateClan()">
+    <div class="lm-sheet" onclick="event.stopPropagation()">
+      <div class="lm-head">
+        <div class="lm-title">🛡️ Klan yaratish</div>
+        <button class="lm-close" onclick="closeCreateClan()">✕</button>
+      </div>
+      <div class="cc-photo-wrap">
+        <div class="cc-photo" id="ccPhotoPreview" onclick="document.getElementById('clanPhotoInput').click()">🖼️</div>
+        <div class="cc-hint">Klan rasmini tanlash (ixtiyoriy)</div>
+      </div>
+      <input id="ccName" class="cc-input" maxlength="20" placeholder="Klan nomi (3–20 belgi)" autocomplete="off">
+      <button class="cc-btn" id="ccSubmit" onclick="submitCreateClan()">Yaratish</button>
+    </div>
+  </div>
+
+  <input type="file" id="clanPhotoInput" accept="image/*" style="display:none" onchange="onClanPhotoPicked(this)">
 
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav nav-gold">
@@ -630,7 +695,6 @@ function setAvatar(image, initial, url, name) {
 }
 
 function updateAvatars() {
-  setAvatar(document.getElementById("topAvatarImage"), document.getElementById("topAvatarInitial"), photoUrl, firstName);
   setAvatar(document.getElementById("profileImage"), document.getElementById("profileInitial"), photoUrl, firstName);
 }
 
@@ -798,10 +862,7 @@ function leagueIconHtml(item, size) {
 
 /* TOP */
 function updateTop() {
-  document.getElementById("topUserName").textContent = firstName || "Player";
-  document.getElementById("topUserBalance").textContent = formatNumber(balance);
-  document.getElementById("topLeagueIcon").innerHTML = leagueIconHtml(league, 32);
-  document.getElementById("topLeagueName").textContent = league.name || "BRONZE";
+  renderTopClan();
 }
 
 /* HOME */
@@ -881,13 +942,12 @@ function scheduleTapUIUpdate() {
 
 function updateTapUI() {
   const balanceElement = document.getElementById("balance");
-  const topBalanceElement = document.getElementById("topUserBalance");
+  trackClanCoins();
   const energyElement = document.getElementById("energy");
   const maxEnergyElement = document.getElementById("maxEnergy");
   const energyFill = document.getElementById("energyFill");
 
   if (balanceElement) balanceElement.textContent = formatNumber(balance);
-  if (topBalanceElement) topBalanceElement.textContent = formatNumber(balance);
   if (energyElement) energyElement.textContent = formatNumber(energy);
   if (maxEnergyElement) maxEnergyElement.textContent = " / " + formatNumber(maxEnergy);
 
@@ -1136,67 +1196,411 @@ async function loadFriends() {
   }
 }
 
-/* RANK */
-async function loadRank() {
+/* ===================== CLANS ===================== */
+let myClan = null;
+let clanBalanceSnapshot = null;
+let clanPhotoMode = "create";
+let clanPhotoData = null;
+
+const CLAN_ERRORS = {
+  NAME_TAKEN: "Bu klan nomi band.",
+  INVALID_NAME: "Klan nomi 3–20 belgidan iborat bo‘lsin.",
+  INVALID_PHOTO: "Rasm noto‘g‘ri yoki juda katta.",
+  ALREADY_IN_CLAN: "Siz allaqachon klandasiz.",
+  CANNOT_JOIN: "Klanga qo‘shilib bo‘lmadi.",
+  NOT_OWNER: "Faqat klan egasi rasmni o‘zgartira oladi."
+};
+
+async function clanApi(path, body) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ initData, ...(body || {}) })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.error || "ERROR");
+    err.code = data.error;
+    throw err;
+  }
+  return data;
+}
+
+function clanAvatarHtml(clan) {
+  if (clan && clan.photoUrl) return `<img src="${escapeHtml(clan.photoUrl)}" alt="">`;
+  const letter = clan && clan.name ? escapeHtml(clan.name.trim().charAt(0).toUpperCase()) : "🛡️";
+  return letter;
+}
+
+function renderTopClan() {
+  const name = document.getElementById("topClanName");
+  if (!name) return;
+
+  const image = document.getElementById("topClanImage");
+  const initial = document.getElementById("topClanInitial");
+  const coins = document.getElementById("topClanCoins");
+  const leagueBox = document.getElementById("topClanLeague");
+
+  if (!myClan) {
+    name.textContent = "Klan yo‘q";
+    coins.textContent = "0";
+    image.style.display = "none";
+    initial.style.display = "block";
+    initial.textContent = "🛡️";
+    leagueBox.innerHTML = `<span style="font-size:13px;opacity:.7;">Qo‘shiling ›</span>`;
+    return;
+  }
+
+  name.textContent = myClan.name;
+  coins.textContent = formatNumber(myClan.totalCoins);
+  setAvatar(image, initial, myClan.photoUrl, myClan.name);
+  leagueBox.innerHTML =
+    `<span class="league-icon">${leagueIconHtml(myClan.league, 32)}</span><span>${escapeHtml(myClan.league.name)}</span>`;
+}
+
+/* Tap qilganda klan coini ham darhol o'sadi (server bilan 30s da sinxronlanadi) */
+function trackClanCoins() {
+  if (!myClan) return;
+  if (clanBalanceSnapshot !== null && balance > clanBalanceSnapshot) {
+    myClan.totalCoins += balance - clanBalanceSnapshot;
+  }
+  clanBalanceSnapshot = balance;
+
+  const coins = document.getElementById("topClanCoins");
+  if (coins) coins.textContent = formatNumber(myClan.totalCoins);
+}
+
+function onTopClanTap() {
+  if (myClan) openClanLeagues();
+  else showScreen("rank");
+}
+
+async function loadMyClan() {
+  if (!initData) return;
   try {
-    const response = await fetch("/api/rank");
+    const data = await clanApi("/api/clan/me");
+    myClan = data.clan || null;
+    clanBalanceSnapshot = balance;
+  } catch (error) {
+    console.error("Clan error:", error);
+  }
+  renderTopClan();
+  renderClanCard();
+}
+
+function renderClanCard() {
+  const card = document.getElementById("clanCard");
+  if (!card) return;
+
+  if (!myClan) {
+    card.innerHTML = `
+      <div class="clan-empty">
+        <div style="font-size:44px;">🛡️</div>
+        <div style="font-size:19px;font-weight:950;margin:4px 0;">Siz hali klanda emassiz</div>
+        <p>O‘z klaningizni yarating yoki quyidagi ro‘yxatdan qo‘shiling.</p>
+        <button class="clan-btn primary" style="width:100%;" onclick="openCreateClan()">➕ Klan yaratish</button>
+      </div>`;
+    return;
+  }
+
+  const c = myClan;
+  const members = (c.topMembers || []).map((m, i) => `
+    <div class="clan-member">
+      <div style="width:20px;text-align:center;opacity:.6;">${i + 1}</div>
+      <div class="cm-name">${escapeHtml(m.name)}</div>
+      <div class="cm-earned">${formatNumber(m.earned)}</div>
+    </div>`).join("");
+
+  card.innerHTML = `
+    <div class="clan-head">
+      <div class="clan-avatar">${clanAvatarHtml(c)}</div>
+      <div class="clan-info">
+        <div class="clan-name">${escapeHtml(c.name)}</div>
+        <div class="clan-sub" onclick="event.stopPropagation();openClanLeagues()" style="cursor:pointer;">
+          ${leagueIconHtml(c.league, 16)} ${escapeHtml(c.league.name)} ›
+        </div>
+      </div>
+    </div>
+
+    <div class="clan-stats">
+      <div class="clan-stat"><b>${formatNumber(c.totalCoins)}</b><span>Jami coin</span></div>
+      <div class="clan-stat"><b>${formatNumber(c.members)}</b><span>A’zolar</span></div>
+      <div class="clan-stat"><b>#${formatNumber(c.rank || 0)}</b><span>O‘rin</span></div>
+    </div>
+
+    <div class="clan-actions">
+      <button class="clan-btn primary" onclick="inviteClan()">🔗 Taklif qilish</button>
+      ${c.isOwner ? `<button class="clan-btn" onclick="changeClanPhoto()">🖼 Rasm</button>` : ""}
+      <button class="clan-btn danger" onclick="leaveClan()">Chiqish</button>
+    </div>
+
+    <button class="clan-btn" style="width:100%;margin-top:8px;" onclick="openClanDetail(${c.id})">📊 A’zolar reytingi</button>
+  `;
+}
+
+/* ----- Top 100 klan ----- */
+async function loadRank() {
+  await loadMyClan();
+
+  const list = document.getElementById("rankList");
+
+  try {
+    const response = await fetch("/api/clans/top");
     const data = await response.json();
-    const users = data.users || [];
+    const clans = data.clans || [];
 
-    const rankLeagueIcon = document.getElementById("rankLeagueIcon");
-    const rankLeagueName = document.getElementById("rankLeagueName");
-
-    if (rankLeagueIcon && rankLeagueName) {
-      rankLeagueIcon.innerHTML = leagueIconHtml(league, 80);
-      rankLeagueName.textContent = league.name || "BRONZE";
-    }
-
-    const list = document.getElementById("rankList");
-
-    if (users.length === 0) {
-      list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Reyting hali bo‘sh</div>`;
+    if (clans.length === 0) {
+      list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Hali klanlar yo‘q. Birinchi bo‘ling!</div>`;
       return;
     }
 
-    list.innerHTML = users.map(user => {
-      const name = user.firstName || user.username || "Player";
-      const avatar = user.photoUrl
-        ? `<img src="${escapeHtml(user.photoUrl)}" alt="">`
-        : name.charAt(0).toUpperCase();
+    list.innerHTML = clans.map(c => {
+      const mine = myClan && myClan.id === c.id;
+      const joinBtn = !myClan
+        ? `<button class="join-btn" onclick="event.stopPropagation();joinClan(${c.id})">Qo‘shilish</button>`
+        : "";
 
       return `
-        <div class="rank-row">
-          <div style="width:27px;text-align:center;font-weight:900;">${user.rank}</div>
-          <div class="row-avatar">${avatar}</div>
-          <div class="row-name">${escapeHtml(name)}</div>
-          <div class="row-balance">${formatNumber(user.balance)}</div>
+        <div class="rank-row clickable${mine ? " mine" : ""}" onclick="openClanDetail(${c.id})">
+          <div style="width:27px;text-align:center;font-weight:900;">${c.rank}</div>
+          <div class="row-avatar">${clanAvatarHtml(c)}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="row-name">${escapeHtml(c.name)}</div>
+            <div class="row-sub">${leagueIconHtml(c.league, 11)} ${escapeHtml(c.league.name)} · 👥 ${formatNumber(c.members)}</div>
+          </div>
+          <div class="row-balance">${formatNumber(c.totalCoins)}</div>
+          ${joinBtn}
         </div>`;
     }).join("");
 
   } catch (error) {
-    console.error("Rank error:", error);
+    console.error("Clans top error:", error);
   }
 }
 
-/* LEAGUES MODAL */
+/* ----- Klan ichi: top 100 o'yinchi ----- */
+let detailClanId = null;
+let detailPeriod = "day";
+
+async function openClanDetail(id) {
+  detailClanId = id;
+  detailPeriod = "day";
+  document.getElementById("cdTitle").textContent = "🛡️ Klan";
+  document.getElementById("cdHead").innerHTML = "";
+  document.getElementById("clanDetailModal").classList.add("open");
+  await loadClanDetail();
+}
+function closeClanDetail() {
+  document.getElementById("clanDetailModal").classList.remove("open");
+}
+function setClanPeriod(period) {
+  detailPeriod = period;
+  loadClanDetail();
+}
+
+async function loadClanDetail() {
+  document.querySelectorAll(".cd-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.period === detailPeriod);
+  });
+
+  const list = document.getElementById("cdList");
+  list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Loading...</div>`;
+
+  try {
+    const response = await fetch(`/api/clan/${detailClanId}/members?period=${detailPeriod}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "ERROR");
+
+    const c = data.clan;
+    document.getElementById("cdTitle").textContent = c.name;
+
+    const joinBtn = !myClan
+      ? `<button class="clan-btn primary" style="width:100%;margin-top:10px;" onclick="joinClan(${c.id}).then(closeClanDetail)">Klanga qo‘shilish</button>`
+      : "";
+
+    document.getElementById("cdHead").innerHTML = `
+      <div class="clan-head">
+        <div class="clan-avatar">${clanAvatarHtml(c)}</div>
+        <div class="clan-info">
+          <div class="clan-sub">${leagueIconHtml(c.league, 16)} ${escapeHtml(c.league.name)} · #${formatNumber(c.rank || 0)}</div>
+          <div class="clan-sub">🪙 ${formatNumber(c.totalCoins)} · 👥 ${formatNumber(c.members)}</div>
+        </div>
+      </div>${joinBtn}`;
+
+    if (!data.members.length) {
+      list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">A’zolar yo‘q</div>`;
+      return;
+    }
+
+    list.innerHTML = data.members.map(m => `
+      <div class="rank-row">
+        <div style="width:27px;text-align:center;font-weight:900;">${m.rank}</div>
+        <div class="row-avatar">${m.photoUrl ? `<img src="${escapeHtml(m.photoUrl)}" alt="" onerror="this.style.display='none'">` : escapeHtml(m.name.trim().charAt(0).toUpperCase())}</div>
+        <div class="row-name" style="flex:1;min-width:0;">${escapeHtml(m.name)}</div>
+        <div class="row-balance">${formatNumber(m.earned)}</div>
+      </div>`).join("");
+
+  } catch (error) {
+    console.error("Clan detail error:", error);
+    list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Yuklab bo‘lmadi</div>`;
+  }
+}
+
+/* ----- Yaratish / qo'shilish / chiqish ----- */
+function openCreateClan() {
+  clanPhotoMode = "create";
+  clanPhotoData = null;
+  document.getElementById("ccName").value = "";
+  document.getElementById("ccPhotoPreview").innerHTML = "🖼️";
+  document.getElementById("clanCreateModal").classList.add("open");
+}
+function closeCreateClan() {
+  document.getElementById("clanCreateModal").classList.remove("open");
+}
+
+async function submitCreateClan() {
+  const name = document.getElementById("ccName").value.trim();
+  if (name.length < 3 || name.length > 20) {
+    showToast(CLAN_ERRORS.INVALID_NAME);
+    return;
+  }
+
+  const button = document.getElementById("ccSubmit");
+  button.disabled = true;
+
+  try {
+    await clanApi("/api/clan/create", { name, photo: clanPhotoData });
+    closeCreateClan();
+    showToast("✅ Klan yaratildi!");
+    await loadRank();
+  } catch (error) {
+    showToast(CLAN_ERRORS[error.code] || "Xatolik yuz berdi.");
+  }
+
+  button.disabled = false;
+}
+
+async function joinClan(id) {
+  try {
+    await clanApi("/api/clan/join", { clanId: id });
+    showToast("✅ Klanga qo‘shildingiz!");
+    await loadRank();
+  } catch (error) {
+    showToast(CLAN_ERRORS[error.code] || "Xatolik yuz berdi.");
+  }
+}
+
+function leaveClan() {
+  const run = async () => {
+    try {
+      await clanApi("/api/clan/leave");
+      showToast("Klandan chiqdingiz.");
+      await loadRank();
+    } catch (error) {
+      showToast("Xatolik yuz berdi.");
+    }
+  };
+
+  const message = "Klandan chiqmoqchimisiz?";
+  if (tg && typeof tg.showConfirm === "function") {
+    tg.showConfirm(message, ok => { if (ok) run(); });
+  } else if (confirm(message)) {
+    run();
+  }
+}
+
+function inviteClan() {
+  if (!myClan || !myClan.inviteLink) return;
+
+  const text = `🛡️ "${myClan.name}" klaniga qo‘shiling va UZCOIN da birga coin yig‘ing!`;
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(myClan.inviteLink)}&text=${encodeURIComponent(text)}`;
+
+  if (tg && typeof tg.openTelegramLink === "function") {
+    tg.openTelegramLink(shareUrl);
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(myClan.inviteLink).then(() => showToast("🔗 Havola nusxalandi!"));
+  }
+}
+
+/* ----- Klan rasmi ----- */
+function changeClanPhoto() {
+  clanPhotoMode = "update";
+  document.getElementById("clanPhotoInput").click();
+}
+
+function resizeImageToDataUrl(file, size) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function onClanPhotoPicked(input) {
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+
+  try {
+    const dataUrl = await resizeImageToDataUrl(file, 160);
+
+    if (clanPhotoMode === "create") {
+      clanPhotoData = dataUrl;
+      document.getElementById("ccPhotoPreview").innerHTML = `<img src="${dataUrl}" alt="">`;
+    } else {
+      await clanApi("/api/clan/photo", { photo: dataUrl });
+      showToast("✅ Rasm yangilandi!");
+      await loadRank();
+    }
+  } catch (error) {
+    showToast(CLAN_ERRORS[error.code] || "Rasmni yuklab bo‘lmadi.");
+  }
+}
+
+/* ----- Ligalar oynasi (o'yinchi / klan) ----- */
 async function openLeagues() {
+  document.getElementById("lmTitle").textContent = "🏅 Leagues";
   document.getElementById("leaguesModal").classList.add("open");
-  await loadLeagues();
+  await loadLeagues("player");
+}
+async function openClanLeagues() {
+  document.getElementById("lmTitle").textContent = "🛡️ Klan ligalari";
+  document.getElementById("leaguesModal").classList.add("open");
+  await loadLeagues("clan");
 }
 function closeLeagues() {
   document.getElementById("leaguesModal").classList.remove("open");
 }
 
-/* LEAGUES */
-async function loadLeagues() {
+async function loadLeagues(kind) {
   try {
-    const response = await fetch("/api/leagues");
+    const isClan = kind === "clan";
+    const response = await fetch(isClan ? "/api/clan-leagues" : "/api/leagues");
     const data = await response.json();
     const leagues = data.leagues || [];
     const container = document.getElementById("leagueList");
+    const currentLevel = isClan
+      ? Number(myClan && myClan.league ? myClan.league.level : 0)
+      : Number(league.level || 1);
 
     container.innerHTML = leagues.map(item => {
-      const active = Number(item.level) === Number(league.level || 1);
+      const active = Number(item.level) === currentLevel;
 
       return `
         <div class="league-row" style="opacity:${active ? "1" : ".62"};">
@@ -1210,6 +1614,8 @@ async function loadLeagues() {
     console.error("Leagues error:", error);
   }
 }
+
+setInterval(() => { if (initData && !document.hidden) loadMyClan(); }, 30000);
 
 /* ENERGY +1 / 0.5 SEC */
 setInterval(() => {
@@ -1261,6 +1667,7 @@ async function init() {
     }
 
     await loadUser();
+    await loadMyClan();
     updateReferralLink();
     await loadFriends();
 
@@ -1278,4 +1685,4 @@ async function init() {
 init();
 </script>
 </body>
-</html>
+            </html>
