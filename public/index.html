@@ -252,6 +252,13 @@ button { border: 0; outline: none; font-family: inherit; }
 .bottom-nav.nav-grad { background: linear-gradient(90deg, #2b5cff, #8a3cff); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 8px 24px rgba(90,70,255,.45); }
 .nav-grad .nav-btn.active { background: rgba(255,255,255,.22); }
 .nav-grad .nav-btn.active::after { background: #fff; }
+/* LEAGUES MODAL */
+.lm-overlay { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.65); align-items: flex-end; justify-content: center; }
+.lm-overlay.open { display: flex; }
+.lm-sheet { width: min(100%, 520px); max-height: 85vh; overflow-y: auto; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: linear-gradient(145deg, #272932, #181a22); border: 1px solid rgba(255,255,255,.08); }
+.lm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.lm-title { font-size: 20px; font-weight: 900; }
+.lm-close { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.1); color: white; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -326,7 +333,7 @@ button { border: 0; outline: none; font-family: inherit; }
             <span class="coin-mini">U</span>
             <span id="balance">0</span>
           </div>
-          <div class="rank-line">
+          <div class="rank-line" id="leagueOpenBtn" onclick="openLeagues()" style="cursor:pointer;">
             <span>🏅</span>
             <span id="rankNumber">—</span>
             <span>•</span>
@@ -480,10 +487,6 @@ button { border: 0; outline: none; font-family: inherit; }
           </div>
         </div>
 
-        <div class="card">
-          <div style="font-weight:900;margin-bottom:5px;">🏅 Leagues</div>
-          <div id="leagueList"></div>
-        </div>
       </div>
     </section>
 
@@ -515,6 +518,17 @@ button { border: 0; outline: none; font-family: inherit; }
   </div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="cup" viewBox="0 0 48 48"><path d="M12 9H7V14C7 19 10 21 13 21M36 9H41V14C41 19 38 21 35 21" fill="none" stroke="var(--c2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6H36V18C36 25 30.5 29 24 29C17.5 29 12 25 12 18Z" fill="var(--c1)"/><rect x="21" y="29" width="6" height="8" fill="var(--c2)"/><rect x="15" y="37" width="18" height="5" rx="2" fill="var(--c2)"/><rect x="16" y="9" width="3" height="9" rx="1.5" fill="#fff" opacity=".35"/></symbol></defs></svg>
+
+  <!-- LEAGUES MODAL -->
+  <div id="leaguesModal" class="lm-overlay" onclick="closeLeagues()">
+    <div class="lm-sheet" onclick="event.stopPropagation()">
+      <div class="lm-head">
+        <div class="lm-title">🏅 Leagues</div>
+        <button class="lm-close" onclick="closeLeagues()">✕</button>
+      </div>
+      <div id="leagueList"></div>
+    </div>
+  </div>
 
   <!-- BOTTOM NAV -->
   <nav class="bottom-nav nav-gold">
@@ -1141,7 +1155,6 @@ async function loadRank() {
 
     if (users.length === 0) {
       list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Reyting hali bo‘sh</div>`;
-      await loadLeagues();
       return;
     }
 
@@ -1163,8 +1176,15 @@ async function loadRank() {
   } catch (error) {
     console.error("Rank error:", error);
   }
+}
 
+/* LEAGUES MODAL */
+async function openLeagues() {
+  document.getElementById("leaguesModal").classList.add("open");
   await loadLeagues();
+}
+function closeLeagues() {
+  document.getElementById("leaguesModal").classList.remove("open");
 }
 
 /* LEAGUES */
@@ -1258,4 +1278,4 @@ async function init() {
 init();
 </script>
 </body>
-  </html>
+</html>
