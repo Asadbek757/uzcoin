@@ -648,6 +648,10 @@ let firstName = "Player";
 let username = "";
 let tapQueue = 0;
 let tapTimer = null;
+let tapInflight = 0;      // serverga yuborilgan, javobi hali kelmagan tap'lar
+let tapSending = false;   // bir vaqtda faqat bitta /api/tap so'rovi
+let tapVersion = 0;       // har tap'da oshadi: eskirgan server javobini aniqlash uchun
+let coinPressTimer = null;
 
 /* HELPERS */
 function formatNumber(value) {
@@ -793,6 +797,7 @@ function openChannel() {
 async function loadUser() {
   if (!initData) return;
 
+  const versionAtStart = tapVersion;
   try {
     const response = await fetch("/api/me", {
       method: "POST",
@@ -809,7 +814,8 @@ async function loadUser() {
       throw new Error(data.error || "User loading failed");
     }
 
-    applyUser(data);
+    // So'rov ketayotganda tap bo'lgan bo'lsa, javob eskirgan: coin/energiyaga tegmaymiz.
+    applyUser(data, { sync: true, stale: versionAtStart !== tapVersion });
 
   } catch (error) {
     console.error("Load user error:", error);
@@ -817,13 +823,29 @@ async function loadUser() {
 }
 
 /* APPLY USER */
-function applyUser(user) {
-  balance = Number(user.balance || 0);
-  energy = Number(user.energy || 0);
+function reconcileFromServer(serverBalance, serverEnergy) {
+  // Server qiymati + hali serverga yetib bormagan tap'lar = ko'rsatiladigan qiymat.
+  const pending = tapQueue + tapInflight;
+  const targetBalance = serverBalance + pending * power;
+  const targetEnergy = Math.max(0, Math.min(maxEnergy, serverEnergy - pending * power));
+  balance = targetBalance;
+  // Energiya lokal tiklanadi (+1/0.5s), 2 birlikkacha farqni sezdirmaymiz.
+  if (Math.abs(energy - targetEnergy) > 2) energy = targetEnergy;
+}
+
+function applyUser(user, opts = {}) {
+  const serverBalance = Number(user.balance || 0);
+  const serverEnergy = Number(user.energy || 0);
   maxEnergy = Number(user.maxEnergy || 300);
   tapLevel = Number(user.tapLevel || 1);
   power = Math.max(1, Math.min(10, tapLevel));
   energyLevel = Number(user.energyLevel || 1);
+  if (opts.sync) {
+    if (!opts.stale) reconcileFromServer(serverBalance, serverEnergy);
+  } else {
+    balance = serverBalance;
+    energy = serverEnergy;
+  }
   referrals = Number(user.referrals || 0);
   rank = user.rank || null;
 
@@ -967,14 +989,16 @@ function tapCoin(event) {
 
   const coin = document.getElementById("bigCoin");
   coin.classList.add("pressed");
-  setTimeout(() => { coin.classList.remove("pressed"); }, 80);
+  clearTimeout(coinPressTimer); // tez bosganda effekt yonib-o'chib qolmasin
+  coinPressTimer = setTimeout(() => { coin.classList.remove("pressed"); }, 80);
 
   balance += power;
   energy -= energyCost;
   tapQueue += 1;
+  tapVersion += 1;
 
   createTapEffect(event.clientX, event.clientY, power);
-  updateTapUI();
+  scheduleTapUIUpdate(); // kadrda bir marta yangilanadi
 
   if (!tapTimer) {
     tapTimer = setTimeout(sendTaps, 250);
@@ -997,10 +1021,18 @@ async function sendTaps() {
   clearTimeout(tapTimer);
   tapTimer = null;
 
-  const taps = tapQueue;
-  tapQueue = 0;
+  // Oldingi so'rov tugamaguncha yangisini yubormaymiz (javoblar aralashmasin).
+  if (tapSending) {
+    tapTimer = setTimeout(sendTaps, 250);
+    return;
+  }
 
+  const taps = tapQueue;
   if (taps <= 0) return;
+
+  tapQueue = 0;
+  tapInflight = taps;
+  tapSending = true;
 
   try {
     const response = await fetch("/api/tap", {
@@ -1009,6 +1041,7 @@ async function sendTaps() {
       body: JSON.stringify({ initData, taps })
     });
     const data = await response.json();
+    tapInflight = 0;
 
     if (data.error === "NOT_SUBSCRIBED") {
       showSubscription();
@@ -1020,17 +1053,23 @@ async function sendTaps() {
     }
 
     if (data.user) {
-      const serverBalance = Number(data.user.balance || 0);
-      const serverEnergy = Number(data.user.energy || 0);
-      balance = Math.max(balance, serverBalance);
-      // Server energiyasi asosiy manba hisoblanadi.
-      energy = serverEnergy;
-      updateTapUI();
+      reconcileFromServer(
+        Number(data.user.balance || 0),
+        Number(data.user.energy || 0)
+      );
+      scheduleTapUIUpdate();
     }
 
   } catch (error) {
     console.error("Tap error:", error);
-    await loadUser();
+    // Tarmoq xatosi: tap'larni yo'qotmaymiz, qayta yuboramiz.
+    tapQueue += taps;
+    tapInflight = 0;
+    if (!tapTimer) tapTimer = setTimeout(sendTaps, 2000);
+  } finally {
+    tapInflight = 0;
+    tapSending = false;
+    if (tapQueue > 0 && !tapTimer) tapTimer = setTimeout(sendTaps, 250);
   }
 }
 
@@ -1718,4 +1757,4 @@ async function init() {
 init();
 </script>
 </body>
-            </html>
+</html>
