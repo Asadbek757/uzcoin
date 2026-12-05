@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>UZCOIN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #080a12; color: white; overflow-x: hidden; }
+body { min-height: 100vh; }
+button { border: 0; outline: none; font-family: inherit; }
+
+/* LOADING */
+#loading { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #3b436f 0%, #151a2c 42%, #06070c 100%); }
+.loading-box { text-align: center; }
+.loading-coin { width: 90px; height: 90px; margin: auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 900; background: radial-gradient(circle at 30% 20%, #fff7a3, #ffd52a 28%, #ffad00 65%, #dc7900); border: 4px solid #ffc52a; box-shadow: 0 0 35px rgba(255,190,0,.5), inset 5px 5px 12px rgba(255,255,255,.45), inset -8px -10px 15px rgba(140,60,0,.3); animation: loadingSpin 1.4s infinite linear; }
+.loading-text { margin-top: 18px; font-size: 19px; font-weight: 900; letter-spacing: 2px; }
+@keyframes loadingSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+
+/* APP */
+#app { display: none; min-height: 100vh; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 48%, rgba(91,105,170,.9) 0%, rgba(51,58,97,.86) 26%, rgba(18,21,35,.98) 61%, #07080d 100%); }
+#app::before { content: ""; position: absolute; width: 680px; height: 680px; left: 50%; top: 46%; transform: translate(-50%,-50%); border-radius: 50%; background: radial-gradient(circle, rgba(117,132,202,.48), rgba(83,96,157,.2) 40%, transparent 72%); filter: blur(24px); pointer-events: none; }
+.app-content { position: relative; z-index: 2; width: 100%; max-width: 520px; min-height: 100vh; margin: auto; padding: max(10px, env(safe-area-inset-top)) 16px calc(125px + env(safe-area-inset-bottom)) 16px; }
+
+/* TOP USER */
+.top-user { width: 100%; min-height: 75px; margin-top: 6px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 22px; background: linear-gradient(135deg, rgba(39,40,44,.98), rgba(28,29,33,.97)); box-shadow: 0 8px 25px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.06); }
+.user-left { display: flex; align-items: center; min-width: 0; gap: 11px; }
+.avatar-small { width: 53px; height: 53px; flex-shrink: 0; border-radius: 17px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ffd532,#e58600); font-size: 23px; font-weight: 900; }
+.avatar-small img { display: none; width: 100%; height: 100%; object-fit: cover; }
+.user-info { min-width: 0; }
+.user-name { max-width: 210px; font-size: 17px; font-weight: 850; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.user-balance { margin-top: 3px; display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 850; }
+.tiny-coin { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; background: radial-gradient(circle at 30% 20%, #fff6a0, #ffcf1c 35%, #df8000); }
+.top-league { display: flex; align-items: center; gap: 5px; flex-shrink: 0; font-size: 14px; font-weight: 900; }
+.league-icon { font-size: 27px; }
+
+/* SCREENS */
+.screen { display: none; min-height: calc(100vh - 30px); }
+.screen.active { display: block; }
+.home-screen { text-align: center; }
+.main-balance { margin-top: 25px; }
+.balance-number { display: flex; align-items: center; justify-content: center; gap: 9px; font-size: clamp(48px, 13vw, 70px); line-height: 1; font-weight: 950; letter-spacing: -2px; text-shadow: 0 5px 20px rgba(0,0,0,.35); }
+.coin-mini { width: 43px; height: 43px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; background: radial-gradient(circle at 30% 20%, #fff7a0, #ffd01d 35%, #ffac00 65%, #d87500); border: 2px solid #ffc821; box-shadow: inset 3px 3px 7px rgba(255,255,255,.5), inset -4px -5px 8px rgba(120,55,0,.3); }
+.rank-line { margin-top: 11px; display: flex; justify-content: center; align-items: center; gap: 9px; font-size: 16px; font-weight: 800; color: rgba(255,255,255,.88); }
+.rank-arrow { font-size: 25px; opacity: .7; }
+
+/* COIN */
+.coin-area { position: relative; height: min(470px, 54vh); display: flex; align-items: center; justify-content: center; }
+.coin-glow { position: absolute; width: 390px; height: 390px; border-radius: 50%; background: radial-gradient(circle, rgba(255,211,38,.23), rgba(255,186,0,.08) 45%, transparent 72%); filter: blur(9px); }
+.big-coin { position: relative; width: min(335px, 72vw); height: min(335px, 72vw); border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 30% 18%, #fff9aa 0%, #ffe64c 14%, #ffc817 39%, #ffac00 62%, #df7d00 87%, #b65a00 100%); border: 8px solid #ffbd08; box-shadow: inset 14px 12px 25px rgba(255,255,255,.48), inset -18px -20px 30px rgba(145,62,0,.34), 0 16px 32px rgba(0,0,0,.34), 0 0 45px rgba(255,193,0,.24); transition: transform .08s ease; }
+.big-coin::before { content: ""; position: absolute; inset: 13px; border-radius: 50%; border: 3px solid rgba(255,241,130,.72); box-shadow: inset 0 0 12px rgba(170,80,0,.2); }
+.big-coin::after { content: ""; position: absolute; left: 20%; top: 11%; width: 29%; height: 12%; border-radius: 50%; background: rgba(255,255,255,.28); filter: blur(4px); transform: rotate(-22deg); }
+.coin-letter { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 2; font-family: Arial, sans-serif; font-size: clamp(105px, 28vw, 145px); font-weight: 950; color: #ffb900; text-shadow: 3px 5px 0 rgba(184,93,0,.2), -3px -3px 5px rgba(255,255,255,.28); }
+.big-coin.pressed { transform: scale(.94); }
+
+/* TAP FLOAT */
+.tap-number { position: fixed; z-index: 5000; pointer-events: none; font-size: 30px; font-weight: 950; color: white; text-shadow: 0 3px 10px rgba(0,0,0,.6); animation: tapFloat .7s ease-out forwards; }
+@keyframes tapFloat { 0% { opacity: 1; transform: translate(-50%,0) scale(1); } 100% { opacity: 0; transform: translate(-50%,-95px) scale(1.25); } }
+
+/* ENERGY */
+.energy-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; text-align: left; }
+.energy-left { display: flex; align-items: center; gap: 6px; }
+.energy-bolt { font-size: 30px; }
+.energy-current { font-size: 27px; font-weight: 950; }
+.energy-max { font-size: 16px; color: rgba(255,255,255,.55); font-weight: 700; }
+.energy-recharge { font-size: 13px; color: rgba(255,255,255,.5); }
+.energy-bar { width: 100%; height: 12px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.18); box-shadow: inset 0 2px 5px rgba(0,0,0,.25); }
+.energy-fill { width: 0%; height: 100%; border-radius: 99px; background: linear-gradient(90deg,#dfe6ff,#fff); box-shadow: 0 0 8px rgba(255,255,255,.5); transition: width .2s ease; }
+
+/* BOTTOM NAV */
+.bottom-nav { position: fixed; z-index: 100; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(94%, 490px); min-height: 82px; padding: 7px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; border-radius: 25px; background: linear-gradient(135deg, rgba(182,191,231,.84), rgba(125,136,182,.76)); box-shadow: 0 12px 32px rgba(0,0,0,.38), inset 0 1px 1px rgba(255,255,255,.35); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.nav-btn { min-width: 0; background: transparent; color: rgba(255,255,255,.68); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 850; transition: .15s ease; }
+.nav-icon { font-size: 25px; line-height: 28px; }
+.nav-btn.active { color: white; background: rgba(255,255,255,.15); transform: translateY(-2px); }
+
+/* PAGES */
+.page { padding-top: 25px; }
+.page-title { font-size: 32px; font-weight: 950; margin-bottom: 5px; }
+.page-subtitle { color: rgba(255,255,255,.58); font-size: 14px; margin-bottom: 18px; }
+.card { padding: 17px; margin-bottom: 12px; border-radius: 22px; background: linear-gradient(145deg, rgba(39,41,50,.96), rgba(24,26,34,.97)); border: 1px solid rgba(255,255,255,.055); box-shadow: 0 8px 25px rgba(0,0,0,.22); }
+
+/* EARN */
+.task-card { display: flex; align-items: center; gap: 13px; }
+.task-icon { width: 55px; height: 55px; flex-shrink: 0; border-radius: 17px; display: flex; align-items: center; justify-content: center; font-size: 28px; background: linear-gradient(135deg,#ffcf32,#df8200); }
+.task-info { flex: 1; min-width: 0; }
+.task-title { font-size: 16px; font-weight: 900; }
+.task-desc { margin-top: 3px; color: rgba(255,255,255,.5); font-size: 12px; }
+.task-btn { padding: 11px 13px; border-radius: 13px; color: white; background: #e99a00; font-size: 12px; font-weight: 900; white-space: nowrap; }
+.task-btn.done { background: rgba(255,255,255,.09); color: rgba(255,255,255,.5); }
+
+
+/* TURBO DAILY BOOSTER */
+.turbo-section-title { font-size: 23px; font-weight: 950; margin: 4px 0 13px; }
+.turbo-card { display: flex; align-items: center; gap: 13px; margin-bottom: 18px; padding: 16px; }
+.turbo-icon { width: 58px; height: 58px; flex-shrink: 0; border-radius: 17px; display: flex; align-items: center; justify-content: center; font-size: 31px; background: linear-gradient(135deg,#34363d,#22242b); }
+.turbo-info { flex: 1; min-width: 0; }
+.turbo-title { font-size: 18px; font-weight: 900; }
+.turbo-count { margin-top: 4px; color: rgba(255,255,255,.58); font-size: 14px; font-weight: 700; }
+.turbo-watch-btn { min-width: 105px; padding: 12px 13px; border-radius: 13px; color: #fff; background: linear-gradient(135deg,#f7bd20,#e58b00); font-size: 13px; font-weight: 950; }
+.turbo-watch-btn:disabled { opacity: .45; }
+.turbo-note { margin: -7px 2px 18px; color: rgba(255,255,255,.48); font-size: 12px; line-height: 1.45; }
+
+/* BOOST */
+.boost-card { display: flex; align-items: center; gap: 13px; }
+.boost-icon { width: 56px; height: 56px; flex-shrink: 0; border-radius: 17px; display: flex; align-items: center; justify-content: center; font-size: 29px; background: linear-gradient(135deg,#ffd53c,#e18000); }
+.boost-info { flex: 1; min-width: 0; }
+.boost-title { font-size: 16px; font-weight: 900; }
+.boost-desc { margin-top: 4px; color: rgba(255,255,255,.5); font-size: 12px; }
+.upgrade-btn { padding: 11px 13px; border-radius: 13px; color: white; background: linear-gradient(135deg,#f7b700,#d77a00); font-size: 12px; font-weight: 900; white-space: nowrap; }
+.upgrade-btn:disabled { opacity: .3; }
+
+/* DAILY */
+.daily-card { text-align: center; }
+.daily-icon { font-size: 52px; }
+.daily-btn { width: 100%; margin-top: 13px; padding: 14px; border-radius: 15px; color: white; background: #e99a00; font-size: 15px; font-weight: 900; }
+.daily-btn:disabled { opacity: .35; }
+
+/* FRIENDS */
+.ref-box { text-align: center; }
+.ref-icon { font-size: 52px; }
+.ref-title { margin-top: 5px; font-size: 21px; font-weight: 950; }
+.ref-desc { margin-top: 7px; color: rgba(255,255,255,.58); font-size: 13px; line-height: 1.5; }
+.ref-link { width: 100%; margin-top: 15px; padding: 13px; border-radius: 13px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.65); font-size: 11px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.copy-btn { width: 100%; margin-top: 10px; padding: 14px; border-radius: 15px; background: #eda700; color: white; font-size: 15px; font-weight: 900; }
+.friend-row, .rank-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.friend-row:last-child, .rank-row:last-child { border-bottom: 0; }
+.row-avatar { width: 43px; height: 43px; flex-shrink: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: linear-gradient(135deg,#ffce2c,#dd8000); font-weight: 900; }
+.row-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.row-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 850; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.row-balance { color: #ffd33a; font-size: 13px; font-weight: 900; }
+
+/* RANK */
+.league-big { text-align: center; padding: 22px; }
+.league-big-icon { font-size: 67px; }
+.league-big-name { margin-top: 3px; font-size: 28px; font-weight: 950; }
+.league-row { display: flex; align-items: center; gap: 12px; padding: 13px 3px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.league-row:last-child { border-bottom: 0; }
+.league-row-icon { font-size: 27px; }
+.league-row-name { flex: 1; font-size: 14px; font-weight: 900; }
+.league-row-min { color: rgba(255,255,255,.45); font-size: 12px; }
+
+/* PROFILE */
+.profile-top { text-align: center; padding: 24px 10px; }
+.profile-avatar { width: 112px; height: 112px; margin: auto; border-radius: 34px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ffd638,#e48300); font-size: 44px; font-weight: 950; box-shadow: 0 10px 35px rgba(0,0,0,.3); }
+.profile-avatar img { display: none; width: 100%; height: 100%; object-fit: cover; }
+.profile-name { margin-top: 13px; font-size: 24px; font-weight: 950; }
+.profile-username { margin-top: 3px; color: rgba(255,255,255,.5); font-size: 13px; }
+.profile-stat { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.profile-stat:last-child { border-bottom: 0; }
+.stat-name { color: rgba(255,255,255,.55); font-size: 14px; }
+.stat-value { font-size: 14px; font-weight: 900; }
+
+/* SUBSCRIPTION */
+#subscriptionOverlay { display: none; position: fixed; inset: 0; z-index: 10000; background: radial-gradient(circle at 50% 40%, #303866, #080a12 68%); }
+.subscription-box { position: absolute; width: min(420px, 90%); left: 50%; top: 50%; transform: translate(-50%,-50%); padding: 28px 20px; text-align: center; border-radius: 27px; background: rgba(29,31,40,.98); box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.subscription-coin { width: 82px; height: 82px; margin: auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 43px; font-weight: 950; background: radial-gradient(circle at 30% 20%, #fff7a0, #ffd01d 40%, #df8000); box-shadow: 0 0 30px rgba(255,190,0,.3); }
+.subscription-title { margin-top: 17px; font-size: 25px; font-weight: 950; }
+.subscription-text { margin-top: 9px; color: rgba(255,255,255,.6); font-size: 14px; line-height: 1.5; }
+.subscribe-btn, .check-btn { width: 100%; padding: 15px; border-radius: 15px; font-size: 15px; font-weight: 900; }
+.subscribe-btn { margin-top: 19px; color: white; background: linear-gradient(135deg,#ffce2a,#e08300); }
+.check-btn { margin-top: 9px; color: white; background: rgba(255,255,255,.08); }
+
+/* TOAST */
+#toast { position: fixed; z-index: 20000; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(20px); max-width: 90%; padding: 12px 17px; border-radius: 14px; background: rgba(18,19,24,.96); color: white; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: .25s ease; box-shadow: 0 8px 25px rgba(0,0,0,.35); }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* MOBILE */
+@media (max-height:700px) {
+  .coin-area { height: 390px; }
+  .big-coin { width: 285px; height: 285px; }
+  .coin-letter { font-size: 120px; }
+  .main-balance { margin-top: 18px; }
+}
+@media (max-width:360px) {
+  .bottom-nav { height: 75px; }
+  .nav-icon { font-size: 22px; }
+  .nav-btn { font-size: 10px; }
+  .top-user { min-height: 68px; }
+  .avatar-small { width: 47px; height: 47px; }
+  .user-name { max-width: 145px; }
+  .balance-number { font-size: 47px; }
+  .coin-area { height: 370px; }
+  .big-coin { width: 270px; height: 270px; }
+}
+
+/* HOME LAYOUT (bo'sh joyni yo'qotish) */
+.app-content { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; padding-bottom: calc(105px + env(safe-area-inset-bottom)); }
+.top-user { flex-shrink: 0; }
+.screen, .screen.active { min-height: 0; }
+.screen.active { flex: 1; overflow-y: auto; overflow-x: hidden; }
+#homeScreen.active { display: flex; flex-direction: column; overflow: hidden; }
+#homeScreen .home-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#homeScreen .main-balance { flex-shrink: 0; margin-top: 14px; }
+#homeScreen .coin-area { flex: 1; height: auto !important; min-height: 0; }
+#homeScreen .big-coin { width: min(335px, 72vw, 40dvh) !important; height: min(335px, 72vw, 40dvh) !important; }
+#homeScreen .coin-glow { width: min(390px, 90vw, 48dvh); height: min(390px, 90vw, 48dvh); }
+#homeScreen .energy-row, #homeScreen .energy-bar { flex-shrink: 0; }
+
+/* TANGA RASMI */
+:root { --coin-img: url("/coin.webp?v=2"); }
+
+.big-coin {
+  border: 0 !important;
+  background-color: #f5b400 !important;
+  background-image: var(--coin-img) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 55px rgba(255,190,0,.30) !important;
+}
+.big-coin::before, .big-coin::after { display: none !important; }
+.coin-letter { display: none !important; }
+
+#homeScreen .big-coin { width: min(300px, 66vw, 36dvh) !important; height: min(300px, 66vw, 36dvh) !important; touch-action: none; -webkit-touch-callout: none; }
+#homeScreen .coin-glow { width: min(350px, 80vw, 44dvh); height: min(350px, 80vw, 44dvh); }
+
+.tiny-coin, .coin-mini, .loading-coin, .subscription-coin {
+  font-size: 0 !important;
+  color: transparent !important;
+  border: 0 !important;
+  background-color: #f5b400 !important;
+  background-image: var(--coin-img) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+.tiny-coin, .coin-mini { box-shadow: 0 0 10px rgba(255,190,0,.35) !important; }
+.loading-coin { box-shadow: 0 0 35px rgba(255,190,0,.5) !important; }
+.subscription-coin { box-shadow: 0 0 30px rgba(255,190,0,.3) !important; }
+.coin-img-icon { display: block; margin: 0 auto; background: var(--coin-img) center / 100% 100% no-repeat; border-radius: 50%; }
+
+/* 3D NAV ICONS */
+.nav-icon { display: block; height: 52px; line-height: 0; font-size: 0; }
+.ni { position: relative; display: block; height: 100%; margin: 0 auto; overflow: hidden; transition: transform .15s ease; }
+.ni img { position: absolute; max-width: none; height: auto; pointer-events: none; width: calc(var(--w) / var(--cw) * 100%); left: calc(var(--x) / var(--cw) * -100%); top: calc(var(--y) / var(--ch) * -100%); }
+.nav-btn > span:not(.nav-icon) { display: none; }
+.nav-btn.active .ni { transform: scale(1.1); }
+.cup-svg { display: inline-block; vertical-align: middle; }
+.league-cup { display:inline-block; line-height:1; vertical-align:middle; transform:translateY(1px); }
+@media (max-width:360px) { .nav-icon { height: 46px; } }
+
+/* Original dark blue Notcoin-style background restored */
+.cup3d { display: inline-block; vertical-align: middle; background: url(data:image/webp;base64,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) center / contain no-repeat; }
+
+/* BOTTOM NAV THEMES: nav-gold (6) yoki nav-grad (7) */
+.bottom-nav .nav-btn { position: relative; }
+.bottom-nav .nav-btn.active::after { content: ""; position: absolute; bottom: 1px; left: 50%; width: 34px; height: 3px; margin-left: -17px; border-radius: 2px; }
+.bottom-nav.nav-gold { background: #0b0b10; border: 2px solid #e2aa24; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 0 14px rgba(255,190,40,.35), 0 8px 24px rgba(0,0,0,.6); }
+.nav-gold .nav-btn.active { background: radial-gradient(circle at 50% 45%, rgba(255,190,40,.30), rgba(255,190,40,0) 72%); }
+.nav-gold .nav-btn.active::after { background: #ffd040; box-shadow: 0 0 8px rgba(255,190,40,.9); }
+.bottom-nav.nav-grad { background: linear-gradient(90deg, #2b5cff, #8a3cff); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 8px 24px rgba(90,70,255,.45); }
+.nav-grad .nav-btn.active { background: rgba(255,255,255,.22); }
+.nav-grad .nav-btn.active::after { background: #fff; }
+/* LEAGUES MODAL */
+.lm-overlay { display: none; position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.65); align-items: flex-end; justify-content: center; }
+.lm-overlay.open { display: flex; }
+.lm-sheet { width: min(100%, 520px); max-height: 85vh; overflow-y: auto; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: linear-gradient(145deg, #272932, #181a22); border: 1px solid rgba(255,255,255,.08); }
+.lm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.lm-title { font-size: 20px; font-weight: 900; }
+.lm-close { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.1); color: white; font-size: 18px; }
+/* CLANS */
+.clan-head { display: flex; align-items: center; gap: 14px; }
+.clan-avatar { width: 66px; height: 66px; flex-shrink: 0; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#ffd532,#e58600); font-size: 28px; font-weight: 900; }
+.clan-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.clan-info { min-width: 0; flex: 1; }
+.clan-name { font-size: 21px; font-weight: 950; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.clan-sub { margin-top: 3px; font-size: 13px; color: rgba(255,255,255,.6); font-weight: 700; }
+.clan-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.clan-stat { padding: 10px 4px; border-radius: 14px; background: rgba(255,255,255,.05); text-align: center; }
+.clan-stat b { display: block; font-size: 16px; font-weight: 900; color: #ffd33a; }
+.clan-stat span { font-size: 11px; color: rgba(255,255,255,.55); font-weight: 700; }
+.clan-actions { display: flex; gap: 8px; margin-top: 12px; }
+.clan-btn { flex: 1; padding: 11px 6px; border-radius: 14px; font-size: 13px; font-weight: 850; color: white; background: rgba(255,255,255,.1); }
+.clan-btn.primary { background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; }
+.clan-btn.danger { color: #ff8a8a; }
+.clan-members-title { margin: 14px 0 2px; font-size: 14px; font-weight: 900; }
+.clan-member { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; font-weight: 800; }
+.clan-member .cm-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.clan-member .cm-earned { color: #ffd33a; }
+.clan-empty { text-align: center; padding: 6px 0 2px; }
+.clan-empty p { margin: 0 0 12px; color: rgba(255,255,255,.6); font-size: 14px; }
+.join-btn { padding: 7px 12px; border-radius: 12px; font-size: 12px; font-weight: 900; background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; flex-shrink: 0; }
+.rank-row.mine { background: rgba(255,200,40,.08); border-radius: 14px; }
+.row-sub { font-size: 11px; color: rgba(255,255,255,.5); font-weight: 700; margin-top: 1px; }
+.cc-photo-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.cc-photo { width: 84px; height: 84px; border-radius: 24px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08); font-size: 32px; cursor: pointer; }
+.cc-photo img { width: 100%; height: 100%; object-fit: cover; }
+.cc-hint { font-size: 12px; color: rgba(255,255,255,.5); }
+.cc-input { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.06); color: white; font-size: 16px; font-weight: 700; outline: none; user-select: text; }
+.cc-btn { width: 100%; margin-top: 12px; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 900; background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; }
+.cc-btn:disabled { opacity: .5; }
+.cd-tabs { display: flex; gap: 6px; margin: 12px 0 6px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.06); }
+.cd-tab { flex: 1; padding: 9px 4px; border-radius: 11px; font-size: 13px; font-weight: 850; color: rgba(255,255,255,.6); background: transparent; }
+.cd-tab.active { background: linear-gradient(135deg,#ffd532,#e58600); color: #1a1200; }
+.rank-row.clickable { cursor: pointer; }
+</style>
+</head>
+<body>
+<script>
+(function () {
+  var lastError = "";
+  window.addEventListener("error", function (e) { lastError = (e && e.message) ? e.message : ""; });
+  window.addEventListener("unhandledrejection", function (e) { lastError = e && e.reason ? String(e.reason) : ""; });
+  setTimeout(function () {
+    var box = document.getElementById("loading");
+    if (!box || box.style.display === "none") return;
+    var t = box.querySelector(".loading-text");
+    if (!t) return;
+    t.style.letterSpacing = "0";
+    t.innerHTML =
+      "Server javob bermayapti<br>" +
+      '<button onclick="location.reload()" style="margin-top:14px;padding:11px 22px;border-radius:14px;background:#ffc21a;color:#2a1800;font-weight:900;font-size:15px">Qayta urinish</button>' +
+      (lastError ? '<div style="margin-top:12px;font-size:11px;opacity:.5;font-weight:400">' + lastError.replace(/</g, "&lt;") + "</div>" : "");
+  }, 15000);
+})();
+</script>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="loading-box">
+    <div class="loading-coin">U</div>
+    <div class="loading-text">UZCOIN</div>
+  </div>
+</div>
+
+<!-- SUBSCRIPTION -->
+<div id="subscriptionOverlay">
+  <div class="subscription-box">
+    <div class="subscription-coin">U</div>
+    <div class="subscription-title">UZCOIN</div>
+    <div class="subscription-text">O‘yinni davom ettirish uchun rasmiy UZCOIN kanaliga obuna bo‘ling.</div>
+    <button class="subscribe-btn" onclick="openChannel()">📢 Kanalga obuna bo‘lish</button>
+    <button class="check-btn" onclick="checkSubscription(true)">✅ Tekshirish</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="app-content">
+
+    <!-- TOP CLAN -->
+    <div class="top-user" id="topClanPanel" onclick="onTopClanTap()" style="cursor:pointer;">
+      <div class="user-left">
+        <div class="avatar-small">
+          <img id="topClanImage" alt="">
+          <span id="topClanInitial">🛡️</span>
+        </div>
+        <div class="user-info">
+          <div class="user-name" id="topClanName">Klan yo‘q</div>
+          <div class="user-balance">
+            <span class="tiny-coin">U</span>
+            <span id="topClanCoins">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-league" id="topClanLeague"></div>
+    </div>
+
+    <!-- HOME -->
+    <section id="homeScreen" class="screen active">
+      <div class="home-screen">
+        <div class="main-balance">
+          <div class="balance-number">
+            <span class="coin-mini">U</span>
+            <span id="balance">0</span>
+          </div>
+          <div class="rank-line" id="leagueOpenBtn" onclick="openLeagues()" style="cursor:pointer;">
+            <span>🏅</span>
+            <span id="rankNumber">—</span>
+            <span>•</span>
+            <span id="leagueText">🥉 BRONZE</span>
+            <span class="rank-arrow">›</span>
+          </div>
+        </div>
+
+        <div class="coin-area">
+          <div class="coin-glow"></div>
+          <div class="big-coin" id="bigCoin" onpointerdown="tapCoin(event)">
+            <div class="coin-letter">U</div>
+          </div>
+        </div>
+
+        <div class="energy-row">
+          <div class="energy-left">
+            <span class="energy-bolt">⚡</span>
+            <span class="energy-current" id="energy">300</span>
+            <span class="energy-max" id="maxEnergy"> / 300</span>
+          </div>
+          <div class="energy-recharge">+2 / sec</div>
+        </div>
+        <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+      </div>
+    </section>
+
+    <!-- FRIENDS -->
+    <section id="friendsScreen" class="screen">
+      <div class="page">
+        <div class="page-title">Friends</div>
+        <div class="page-subtitle">Do‘stlaringizni taklif qiling va UZCOIN oling.</div>
+        <div class="card ref-box">
+          <div class="ref-icon">👥</div>
+          <div class="ref-title">Invite friends</div>
+          <div class="ref-desc">Do‘st taklif qiling: sizga <b>+100 000 UZCOIN</b>, yangi do‘stingizga <b>+50 000 UZCOIN</b>.</div>
+          <div class="ref-link" id="refLink">Referral link...</div>
+          <button class="copy-btn" onclick="copyReferral()">🔗 Copy referral link</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+            <strong>Your friends</strong>
+            <strong id="referralCount" style="color:#ffd33a;">0</strong>
+          </div>
+          <div id="friendsList">
+            <div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Hali do‘stlar yo‘q</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EARN -->
+    <section id="earnScreen" class="screen">
+      <div class="page">
+        <div class="page-title">Earn</div>
+        <div class="page-subtitle">Vazifalarni bajaring va qo‘shimcha UZCOIN oling.</div>
+
+        <div class="card task-card">
+          <div class="task-icon">📢</div>
+          <div class="task-info">
+            <div class="task-title">Join UZCOIN Channel</div>
+            <div class="task-desc">Rasmiy kanalga obuna bo‘ling</div>
+          </div>
+          <button class="task-btn" onclick="openChannel()">Open</button>
+        </div>
+
+        <div class="card task-card">
+          <div class="task-icon">🎁</div>
+          <div class="task-info">
+            <div class="task-title">Daily Reward</div>
+            <div class="task-desc">1–7 kunlik bonuslar: 1 000 dan 100 000 gacha</div>
+          </div>
+          <button class="task-btn" onclick="claimDaily()">Claim</button>
+        </div>
+
+        <div class="card task-card">
+          <div class="task-icon">👥</div>
+          <div class="task-info">
+            <div class="task-title">Invite Friends</div>
+            <div class="task-desc">Har bir do‘st uchun +100 000</div>
+          </div>
+          <button class="task-btn" onclick="showScreen('friends')">Invite</button>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:900;margin-bottom:8px;">🎯 More tasks</div>
+          <div style="color:rgba(255,255,255,.5);font-size:13px;line-height:1.5;">Yangi vazifalar keyingi versiyalarda qo‘shiladi.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOST -->
+    <section id="boostScreen" class="screen">
+      <div class="page">
+        <div class="page-title">Boosts</div>
+        <div class="page-subtitle">Tap kuchi va energiyani oshiring.</div>
+
+        <div class="turbo-section-title">Free daily boosters</div>
+        <div class="card turbo-card">
+          <div class="turbo-icon">🚀</div>
+          <div class="turbo-info">
+            <div class="turbo-title">Turbo</div>
+            <div class="turbo-count" id="turboCount">5/5 available</div>
+          </div>
+          <button class="turbo-watch-btn" id="turboWatchBtn" onclick="startTurboAd()">WATCH AD</button>
+        </div>
+        <div class="turbo-note">Reklamani to‘liq ko‘ring: 30 soniya davomida har bir tap +100 beradi va energiya sarflanmaydi.</div>
+
+        <div class="card boost-card">
+          <div class="boost-icon"><span class="coin-img-icon" style="width:42px;height:42px"></span></div>
+          <div class="boost-info">
+            <div class="boost-title">Tap Power</div>
+            <div class="boost-desc" id="tapBoostDesc">Level 1 • +1 / tap</div>
+          </div>
+          <button class="upgrade-btn" id="tapUpgradeBtn" onclick="upgradeTap()">Upgrade</button>
+        </div>
+
+        <div class="card boost-card">
+          <div class="boost-icon">⚡</div>
+          <div class="boost-info">
+            <div class="boost-title">Energy Boost</div>
+            <div class="boost-desc" id="energyBoostDesc">Level 1 • Max 300</div>
+          </div>
+          <button class="upgrade-btn" id="energyUpgradeBtn" onclick="upgradeEnergy()">Upgrade</button>
+        </div>
+
+        <div class="card daily-card">
+          <div class="daily-icon">🎁</div>
+          <div class="boost-title">Daily Reward</div>
+          <div class="boost-desc">1-kun 1 000 • 2-kun 5 000 • 3-kun 15 000 • 4-kun 30 000 • 5-kun 50 000 • 6-kun 70 000 • 7-kun 100 000</div>
+          <button class="daily-btn" id="dailyBtn" onclick="claimDaily()">Claim</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RANK / CLANS -->
+    <section id="rankScreen" class="screen">
+      <div class="page">
+        <div class="page-title">Klanlar</div>
+        <div class="page-subtitle">Klan yarating yoki qo‘shiling va birga yuqoriga chiqing.</div>
+
+        <div class="card" id="clanCard">
+          <div style="text-align:center;padding:14px;color:rgba(255,255,255,.45);">Loading...</div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:17px;font-weight:900;margin-bottom:4px;">🏆 Top 100 klan</div>
+          <div id="rankList">
+            <div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profileScreen" class="screen">
+      <div class="page">
+        <div class="page-title">Profile</div>
+
+        <div class="card profile-top">
+          <div class="profile-avatar">
+            <img id="profileImage" alt="">
+            <span id="profileInitial">U</span>
+          </div>
+          <div class="profile-name" id="profileName">Player</div>
+          <div class="profile-username" id="profileUsername">Telegram user</div>
+        </div>
+
+        <div class="card">
+          <div class="profile-stat"><span class="stat-name">🪙 Balance</span><span class="stat-value" id="profileBalance">0</span></div>
+          <div class="profile-stat"><span class="stat-name">🏆 League</span><span class="stat-value" id="profileLeague">🥉 BRONZE</span></div>
+          <div class="profile-stat"><span class="stat-name">🏅 Rank</span><span class="stat-value" id="profileRank">—</span></div>
+          <div class="profile-stat"><span class="stat-name">👥 Referrals</span><span class="stat-value" id="profileReferrals">0</span></div>
+          <div class="profile-stat"><span class="stat-name">🪙 Tap Power</span><span class="stat-value" id="profilePower">1</span></div>
+          <div class="profile-stat"><span class="stat-name">⚡ Energy</span><span class="stat-value" id="profileEnergy">300 / 300</span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="cup" viewBox="0 0 48 48"><path d="M12 9H7V14C7 19 10 21 13 21M36 9H41V14C41 19 38 21 35 21" fill="none" stroke="var(--c2)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6H36V18C36 25 30.5 29 24 29C17.5 29 12 25 12 18Z" fill="var(--c1)"/><rect x="21" y="29" width="6" height="8" fill="var(--c2)"/><rect x="15" y="37" width="18" height="5" rx="2" fill="var(--c2)"/><rect x="16" y="9" width="3" height="9" rx="1.5" fill="#fff" opacity=".35"/></symbol></defs></svg>
+
+  <!-- LEAGUES MODAL -->
+  <div id="leaguesModal" class="lm-overlay" onclick="closeLeagues()">
+    <div class="lm-sheet" onclick="event.stopPropagation()">
+      <div class="lm-head">
+        <div class="lm-title" id="lmTitle">🏅 Leagues</div>
+        <button class="lm-close" onclick="closeLeagues()">✕</button>
+      </div>
+      <div id="leagueList"></div>
+    </div>
+  </div>
+
+  <!-- CLAN DETAIL MODAL -->
+  <div id="clanDetailModal" class="lm-overlay" onclick="closeClanDetail()">
+    <div class="lm-sheet" style="height:85vh;" onclick="event.stopPropagation()">
+      <div class="lm-head">
+        <div class="lm-title" id="cdTitle">Klan</div>
+        <button class="lm-close" onclick="closeClanDetail()">✕</button>
+      </div>
+      <div id="cdHead"></div>
+      <div class="cd-tabs">
+        <button class="cd-tab active" data-period="day" onclick="setClanPeriod('day')">Kunlik</button>
+        <button class="cd-tab" data-period="week" onclick="setClanPeriod('week')">Haftalik</button>
+        <button class="cd-tab" data-period="month" onclick="setClanPeriod('month')">Oylik</button>
+      </div>
+      <div id="cdList"></div>
+    </div>
+  </div>
+
+  <!-- CLAN CREATE MODAL -->
+  <div id="clanCreateModal" class="lm-overlay" onclick="closeCreateClan()">
+    <div class="lm-sheet" onclick="event.stopPropagation()">
+      <div class="lm-head">
+        <div class="lm-title">🛡️ Klan yaratish</div>
+        <button class="lm-close" onclick="closeCreateClan()">✕</button>
+      </div>
+      <div class="cc-photo-wrap">
+        <div class="cc-photo" id="ccPhotoPreview" onclick="document.getElementById('clanPhotoInput').click()">🖼️</div>
+        <div class="cc-hint">Klan rasmini tanlash (ixtiyoriy)</div>
+      </div>
+      <input id="ccName" class="cc-input" maxlength="20" placeholder="Klan nomi (3–20 belgi)" autocomplete="off">
+      <button class="cc-btn" id="ccSubmit" onclick="submitCreateClan()">Yaratish</button>
+    </div>
+  </div>
+
+  <input type="file" id="clanPhotoInput" accept="image/*" style="display:none" onchange="onClanPhotoPicked(this)">
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav nav-gold">
+    <button class="nav-btn" id="friendsNav" onclick="showScreen('friends')">
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:340/362;--w:348;--x:4;--cw:340;--y:167;--ch:362"><img src="/icons/icons/friends.png" alt=""></span></span><span>Friends</span>
+    </button>
+    <button class="nav-btn active" id="homeNav" onclick="showScreen('home')">
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:296/356;--w:305;--x:4;--cw:296;--y:160;--ch:356"><img src="/icons/icons/home.png" alt=""></span></span><span>Home</span>
+    </button>
+    <button class="nav-btn" id="rankNav" onclick="showScreen('rank')">
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:325/378;--w:335;--x:4;--cw:325;--y:191;--ch:378"><img src="/icons/icons/liga.png" alt=""></span></span><span>Liga</span>
+    </button>
+    <button class="nav-btn" id="earnNav" onclick="showScreen('earn')">
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:293/366;--w:301;--x:4;--cw:293;--y:183;--ch:366"><img src="/icons/icons/earn.png" alt=""></span></span><span>Earn</span>
+    </button>
+    <button class="nav-btn" id="boostNav" onclick="showScreen('boost')">
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:307/359;--w:317;--x:5;--cw:307;--y:90;--ch:359"><img src="/icons/icons/boosts.png" alt=""></span></span><span>Boosts</span>
+    </button>
+    <button class="nav-btn" id="profileNav" onclick="showScreen('profile')">
+      <span class="nav-icon"><span class="ni" style="aspect-ratio:283/363;--w:290;--x:3;--cw:283;--y:162;--ch:363"><img src="/icons/icons/profile.png" alt=""></span></span><span>Profile</span>
+    </button>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* TELEGRAM */
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+try {
+  tg.setHeaderColor("#080a12");
+  tg.setBackgroundColor("#080a12");
+} catch (e) {}
+
+/* STATE */
+let telegramId = null;
+let initData = "";
+let balance = 0;
+let energy = 300;
+let maxEnergy = 300;
+let power = 1;
+let tapLevel = 1;
+let energyLevel = 1;
+let referrals = 0;
+let rank = null;
+let league = { name: "BRONZE", icon: "🥉", level: 1 };
+let photoUrl = null;
+let firstName = "Player";
+let username = "";
+let tapQueue = 0;
+let tapTimer = null;
+
+/* HELPERS */
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("en-US");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => { toast.classList.remove("show"); }, 2300);
+}
+
+function escapeHtml(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+/* AVATAR */
+function setAvatar(image, initial, url, name) {
+  const letter = (name || "U").trim().charAt(0).toUpperCase() || "U";
+  if (initial) initial.textContent = letter;
+  if (!image) return;
+
+  if (!url) {
+    image.style.display = "none";
+    if (initial) initial.style.display = "block";
+    return;
+  }
+
+  image.src = url;
+  image.onload = function () {
+    image.style.display = "block";
+    if (initial) initial.style.display = "none";
+  };
+  image.onerror = function () {
+    image.style.display = "none";
+    if (initial) initial.style.display = "block";
+  };
+}
+
+function updateAvatars() {
+  setAvatar(document.getElementById("profileImage"), document.getElementById("profileInitial"), photoUrl, firstName);
+}
+
+/* SCREENS */
+function showScreen(screen) {
+  const screens = ["home", "friends", "earn", "boost", "rank", "profile"];
+
+  screens.forEach(name => {
+    const element = document.getElementById(name + "Screen");
+    if (!element) return;
+    element.classList.toggle("active", name === screen);
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => { button.classList.remove("active"); });
+
+  if (screen === "home") {
+    document.getElementById("homeNav").classList.add("active");
+  }
+  if (screen === "friends") {
+    document.getElementById("friendsNav").classList.add("active");
+    loadFriends();
+  }
+  if (screen === "earn") {
+    document.getElementById("earnNav").classList.add("active");
+  }
+  if (screen === "boost") {
+    document.getElementById("boostNav").classList.add("active");
+  }
+  if (screen === "rank") {
+    document.getElementById("rankNav").classList.add("active");
+    loadRank();
+  }
+  if (screen === "profile") {
+    document.getElementById("profileNav").classList.add("active");
+    updateProfile();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* SUBSCRIPTION */
+async function checkSubscription(showMessages = true) {
+  if (!telegramId || !initData) return false;
+
+  try {
+    const response = await fetch("/api/check-subscription", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData })
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Subscription check failed");
+    }
+
+    if (data.subscribed === true) {
+      hideSubscription();
+      return true;
+    }
+
+    if (data.subscribed === false) {
+      showSubscription();
+      if (showMessages) showToast("Avval kanalga obuna bo‘ling.");
+      return false;
+    }
+
+    throw new Error("Subscription status missing");
+
+  } catch (error) {
+    console.error("Subscription error:", error);
+    if (showMessages) showToast("Obunani tekshirib bo‘lmadi. Qayta urinib ko‘ring.");
+    return null;
+  }
+}
+
+function showSubscription() {
+  document.getElementById("subscriptionOverlay").style.display = "block";
+  document.getElementById("app").style.display = "none";
+}
+
+function hideSubscription() {
+  document.getElementById("subscriptionOverlay").style.display = "none";
+  document.getElementById("app").style.display = "block";
+}
+
+function openChannel() {
+  try {
+    tg.openTelegramLink("https://t.me/uzcoin_officiall");
+  } catch (error) {
+    window.open("https://t.me/uzcoin_officiall", "_blank");
+  }
+}
+
+/* LOAD USER */
+async function loadUser() {
+  if (!initData) return;
+
+  try {
+    const response = await fetch("/api/me", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData })
+    });
+    const data = await response.json();
+
+    if (data.error === "NOT_SUBSCRIBED") {
+      showSubscription();
+      return;
+    }
+    if (!response.ok) {
+      throw new Error(data.error || "User loading failed");
+    }
+
+    applyUser(data);
+
+  } catch (error) {
+    console.error("Load user error:", error);
+  }
+}
+
+/* APPLY USER */
+function applyUser(user) {
+  balance = Number(user.balance || 0);
+  energy = Number(user.energy || 0);
+  maxEnergy = Number(user.maxEnergy || 300);
+  tapLevel = Number(user.tapLevel || 1);
+  power = Math.max(1, Math.min(10, tapLevel));
+  energyLevel = Number(user.energyLevel || 1);
+  referrals = Number(user.referrals || 0);
+  rank = user.rank || null;
+
+  if (user.league) league = user.league;
+  if (user.firstName) firstName = user.firstName;
+  if (user.username) username = user.username;
+  if (user.photoUrl) photoUrl = user.photoUrl;
+
+  updateAll();
+}
+
+/* UPDATE ALL */
+function updateAll() {
+  updateTop();
+  updateHome();
+  updateBoosts();
+  updateProfile();
+  updateAvatars();
+}
+
+const LEAGUE_CUPS = {
+  BRONZE:   "hue-rotate(-14deg) saturate(1.3) contrast(1.15) brightness(.85) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  SILVER:   "saturate(0) contrast(1.2) brightness(1.1) drop-shadow(0 0 2px rgba(220,230,255,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  GOLD:     "saturate(1.2) contrast(1.1) brightness(1.02) drop-shadow(0 0 2px rgba(255,200,0,.4)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  PLATINUM: "hue-rotate(125deg) saturate(1.4) contrast(1.1) brightness(1.0) drop-shadow(0 0 3px rgba(0,200,190,.45)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  DIAMOND:  "hue-rotate(190deg) saturate(1.6) contrast(1.1) brightness(1.0) drop-shadow(0 0 3px rgba(40,130,255,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  MASTER:   "hue-rotate(235deg) saturate(1.4) contrast(1.1) brightness(1.0) drop-shadow(0 0 3px rgba(170,70,230,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.5))",
+  LEGEND:   "saturate(1.5) contrast(1.15) brightness(1.1) drop-shadow(0 0 5px rgba(255,150,0,.7)) drop-shadow(0 2px 2px rgba(0,0,0,.5))"
+};
+
+function leagueIconHtml(item, size) {
+  const filter = LEAGUE_CUPS[String((item && item.name) || "").toUpperCase()];
+  const safeFilter = filter || "none";
+  return `<span class="league-cup" style="font-size:${size}px;filter:${safeFilter}">🏆</span>`;
+}
+
+/* TOP */
+function updateTop() {
+  renderTopClan();
+}
+
+/* HOME */
+function updateHome() {
+  document.getElementById("balance").textContent = formatNumber(balance);
+  document.getElementById("energy").textContent = formatNumber(energy);
+  document.getElementById("maxEnergy").textContent = " / " + formatNumber(maxEnergy);
+  document.getElementById("rankNumber").textContent = rank ? formatNumber(rank) : "—";
+  document.getElementById("leagueText").innerHTML = `${leagueIconHtml(league, 20)} ${escapeHtml(league.name || "BRONZE")}`;
+
+  const percent = maxEnergy > 0 ? (energy / maxEnergy) * 100 : 0;
+  document.getElementById("energyFill").style.width = Math.max(0, Math.min(100, percent)) + "%";
+}
+
+/* BOOSTS */
+function getTapUpgradeCost(level) {
+  const costs = [1500, 3500, 7000, 15000, 30000, 55000, 85000, 115000, 150000];
+  return costs[Math.min(level - 1, costs.length - 1)];
+}
+
+function getEnergyUpgradeCost(level) {
+  const costs = [5000, 15000, 40000, 100000, 250000, 600000, 1500000, 3500000, 8000000];
+  return costs[Math.min(level - 1, costs.length - 1)];
+}
+
+function updateBoosts() {
+  const tapButton = document.getElementById("tapUpgradeBtn");
+  const energyButton = document.getElementById("energyUpgradeBtn");
+  const tapDesc = document.getElementById("tapBoostDesc");
+  const energyDesc = document.getElementById("energyBoostDesc");
+
+  if (tapLevel >= 10) {
+    tapDesc.textContent = "Level 10 • +10 / tap";
+    tapButton.textContent = "🔥 MAX LEVEL";
+    tapButton.disabled = true;
+  } else {
+    const tapCost = getTapUpgradeCost(tapLevel);
+    tapDesc.textContent = `Level ${tapLevel} • +${power} / tap`;
+    tapButton.textContent = `🪙 ${formatNumber(tapCost)}`;
+    tapButton.disabled = balance < tapCost;
+  }
+
+  if (energyLevel >= 10) {
+    energyDesc.textContent = `Level 10 • Max ${formatNumber(maxEnergy)}`;
+    energyButton.textContent = "⚡ MAX LEVEL";
+    energyButton.disabled = true;
+  } else {
+    const energyCost = getEnergyUpgradeCost(energyLevel);
+    energyDesc.textContent = `Level ${energyLevel} • Max ${formatNumber(maxEnergy)}`;
+    energyButton.textContent = `🪙 ${formatNumber(energyCost)}`;
+    energyButton.disabled = balance < energyCost;
+  }
+}
+
+/* PROFILE */
+function updateProfile() {
+  document.getElementById("profileName").textContent = firstName || "Player";
+  document.getElementById("profileUsername").textContent = username ? "@" + username : "Telegram user";
+  document.getElementById("profileBalance").textContent = formatNumber(balance);
+  document.getElementById("profileLeague").innerHTML = `${leagueIconHtml(league, 20)} ${escapeHtml(league.name || "BRONZE")}`;
+  document.getElementById("profileRank").textContent = rank ? "#" + formatNumber(rank) : "—";
+  document.getElementById("profileReferrals").textContent = formatNumber(referrals);
+  document.getElementById("profilePower").textContent = power;
+  document.getElementById("profileEnergy").textContent = `${formatNumber(energy)} / ${formatNumber(maxEnergy)}`;
+}
+
+/* TAP */
+let tapUIFrame = null;
+
+function scheduleTapUIUpdate() {
+  if (tapUIFrame) return;
+  tapUIFrame = requestAnimationFrame(() => {
+    tapUIFrame = null;
+    updateTapUI();
+  });
+}
+
+function updateTapUI() {
+  const balanceElement = document.getElementById("balance");
+  trackClanCoins();
+  const energyElement = document.getElementById("energy");
+  const maxEnergyElement = document.getElementById("maxEnergy");
+  const energyFill = document.getElementById("energyFill");
+
+  if (balanceElement) balanceElement.textContent = formatNumber(balance);
+  if (energyElement) energyElement.textContent = formatNumber(energy);
+  if (maxEnergyElement) maxEnergyElement.textContent = " / " + formatNumber(maxEnergy);
+
+  if (energyFill) {
+    const percent = maxEnergy > 0 ? (energy / maxEnergy) * 100 : 0;
+    energyFill.style.width = Math.max(0, Math.min(100, percent)) + "%";
+  }
+}
+
+function tapCoin(event) {
+  // Har bir bosish uchun joriy Tap Power miqdorida energiya kerak.
+  const energyCost = Math.max(1, Number(power) || 1);
+  if (energy < energyCost) {
+    showToast("⚡ Energy yetarli emas!");
+    return;
+  }
+
+  const coin = document.getElementById("bigCoin");
+  coin.classList.add("pressed");
+  setTimeout(() => { coin.classList.remove("pressed"); }, 80);
+
+  balance += power;
+  energy -= energyCost;
+  tapQueue += 1;
+
+  createTapEffect(event.clientX, event.clientY, power);
+  updateTapUI();
+
+  if (!tapTimer) {
+    tapTimer = setTimeout(sendTaps, 250);
+  }
+}
+
+/* TAP EFFECT */
+function createTapEffect(x, y, amount) {
+  const element = document.createElement("div");
+  element.className = "tap-number";
+  element.textContent = "+" + amount;
+  element.style.left = x + "px";
+  element.style.top = y + "px";
+  document.body.appendChild(element);
+  setTimeout(() => { element.remove(); }, 800);
+}
+
+/* SEND TAPS */
+async function sendTaps() {
+  clearTimeout(tapTimer);
+  tapTimer = null;
+
+  const taps = tapQueue;
+  tapQueue = 0;
+
+  if (taps <= 0) return;
+
+  try {
+    const response = await fetch("/api/tap", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData, taps })
+    });
+    const data = await response.json();
+
+    if (data.error === "NOT_SUBSCRIBED") {
+      showSubscription();
+      return;
+    }
+    if (!response.ok) {
+      await loadUser();
+      return;
+    }
+
+    if (data.user) {
+      const serverBalance = Number(data.user.balance || 0);
+      const serverEnergy = Number(data.user.energy || 0);
+      balance = Math.max(balance, serverBalance);
+      // Server energiyasi asosiy manba hisoblanadi.
+      energy = serverEnergy;
+      updateTapUI();
+    }
+
+  } catch (error) {
+    console.error("Tap error:", error);
+    await loadUser();
+  }
+}
+
+/* ADSGRAM TURBO — UI placeholder until the AdsGram Block ID is approved */
+function startTurboAd() {
+  showToast("AdsGram Block ID tasdiqlangach ulanadi.");
+}
+
+/* UPGRADE */
+async function upgradeTap() {
+  if (tapLevel >= 10) {
+    showToast("🔥 Tap Power MAX LEVEL!");
+    return;
+  }
+  const cost = getTapUpgradeCost(tapLevel);
+  if (balance < cost) {
+    showToast("🪙 Coin yetarli emas.");
+    return;
+  }
+  await upgrade("tap");
+}
+
+async function upgradeEnergy() {
+  if (energyLevel >= 10) {
+    showToast("⚡ Energy MAX LEVEL!");
+    return;
+  }
+  const cost = getEnergyUpgradeCost(energyLevel);
+  if (balance < cost) {
+    showToast("🪙 Coin yetarli emas.");
+    return;
+  }
+  await upgrade("energy");
+}
+
+async function upgrade(type) {
+  try {
+    const response = await fetch("/api/upgrade", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData, type })
+    });
+    const data = await response.json();
+
+    if (data.error === "NOT_SUBSCRIBED") {
+      showSubscription();
+      return;
+    }
+    if (data.error === "NOT_ENOUGH_BALANCE") {
+      showToast("🪙 Coin yetarli emas.");
+      await loadUser();
+      return;
+    }
+    if (data.error === "MAX_LEVEL") {
+      showToast("🔥 Bu upgrade MAX LEVEL!");
+      await loadUser();
+      return;
+    }
+    if (!response.ok) {
+      console.error("Upgrade error:", data);
+      showToast("Upgrade amalga oshmadi.");
+      return;
+    }
+
+    if (data.success && data.user) {
+      applyUser(data.user);
+      if (type === "tap") {
+        showToast(`🪙 Tap Power ${tapLevel}-levelga oshdi!`);
+      } else if (type === "energy") {
+        showToast(`⚡ Energy ${energyLevel}-levelga oshdi!`);
+      }
+    }
+
+  } catch (error) {
+    console.error("Upgrade request error:", error);
+    showToast("Server bilan bog‘lanishda xatolik.");
+  }
+}
+
+/* DAILY */
+async function claimDaily() {
+  try {
+    const response = await fetch("/api/daily", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData })
+    });
+    const data = await response.json();
+
+    if (data.error === "NOT_SUBSCRIBED") {
+      showSubscription();
+      return;
+    }
+    if (data.error === "ALREADY_CLAIMED") {
+      showToast("🎁 Bugungi reward olingan.");
+      return;
+    }
+    if (!response.ok) {
+      showToast("Daily reward olinmadi.");
+      return;
+    }
+
+    if (data.user) applyUser(data.user);
+    showToast(`🎁 ${Number(data.reward || 0).toLocaleString("en-US")} UZCOIN olindi! (${data.day || 1}/7-kun)`);
+
+  } catch (error) {
+    console.error(error);
+    showToast("Xatolik yuz berdi.");
+  }
+}
+
+/* REFERRAL */
+function updateReferralLink() {
+  if (!telegramId) return;
+  const link = `https://t.me/UZCoinTapBot?start=ref_${telegramId}`;
+  document.getElementById("refLink").textContent = link;
+}
+
+async function copyReferral() {
+  const text = document.getElementById("refLink").textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("🔗 Referral link nusxalandi!");
+  } catch (error) {
+    showToast(text);
+  }
+}
+
+/* FRIENDS */
+async function loadFriends() {
+  if (!telegramId) return;
+
+  const list = document.getElementById("friendsList");
+
+  try {
+    const response = await fetch(`/api/friends/${telegramId}`);
+    const friends = await response.json();
+
+    document.getElementById("referralCount").textContent = formatNumber(referrals);
+
+    if (!Array.isArray(friends) || friends.length === 0) {
+      list.innerHTML = `<div style="text-align:center;padding:25px;color:rgba(255,255,255,.45);">Hali do‘stlar yo‘q</div>`;
+      return;
+    }
+
+    list.innerHTML = friends.map(friend => {
+      const name = friend.first_name || friend.username || "Player";
+      const initial = name.charAt(0).toUpperCase();
+      const avatar = friend.photo_url
+        ? `<img src="${escapeHtml(friend.photo_url)}" alt="">`
+        : initial;
+
+      return `
+        <div class="friend-row">
+          <div class="row-avatar">${avatar}</div>
+          <div class="row-name">${escapeHtml(name)}</div>
+          <div class="row-balance">+50 000</div>
+        </div>`;
+    }).join("");
+
+  } catch (error) {
+    console.error("Friends error:", error);
+  }
+}
+
+/* ===================== CLANS ===================== */
+let myClan = null;
+let clanBalanceSnapshot = null;
+let clanPhotoMode = "create";
+let clanPhotoData = null;
+
+const CLAN_ERRORS = {
+  NAME_TAKEN: "Bu klan nomi band.",
+  INVALID_NAME: "Klan nomi 3–20 belgidan iborat bo‘lsin.",
+  INVALID_PHOTO: "Rasm noto‘g‘ri yoki juda katta.",
+  ALREADY_IN_CLAN: "Siz allaqachon klandasiz.",
+  CANNOT_JOIN: "Klanga qo‘shilib bo‘lmadi.",
+  NOT_OWNER: "Faqat klan egasi rasmni o‘zgartira oladi."
+};
+
+async function clanApi(path, body) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ initData, ...(body || {}) })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = new Error(data.error || "ERROR");
+    err.code = data.error;
+    throw err;
+  }
+  return data;
+}
+
+function clanAvatarHtml(clan) {
+  if (clan && clan.photoUrl) return `<img src="${escapeHtml(clan.photoUrl)}" alt="">`;
+  const letter = clan && clan.name ? escapeHtml(clan.name.trim().charAt(0).toUpperCase()) : "🛡️";
+  return letter;
+}
+
+function renderTopClan() {
+  const name = document.getElementById("topClanName");
+  if (!name) return;
+
+  const image = document.getElementById("topClanImage");
+  const initial = document.getElementById("topClanInitial");
+  const coins = document.getElementById("topClanCoins");
+  const leagueBox = document.getElementById("topClanLeague");
+
+  if (!myClan) {
+    name.textContent = "Klan yo‘q";
+    coins.textContent = "0";
+    image.style.display = "none";
+    initial.style.display = "block";
+    initial.textContent = "🛡️";
+    leagueBox.innerHTML = `<span style="font-size:13px;opacity:.7;">Qo‘shiling ›</span>`;
+    return;
+  }
+
+  name.textContent = myClan.name;
+  coins.textContent = formatNumber(myClan.totalCoins);
+  setAvatar(image, initial, myClan.photoUrl, myClan.name);
+  leagueBox.innerHTML =
+    `<span class="league-icon">${leagueIconHtml(myClan.league, 32)}</span><span>${escapeHtml(myClan.league.name)}</span>`;
+}
+
+/* Tap qilganda klan coini ham darhol o'sadi (server bilan 30s da sinxronlanadi) */
+function trackClanCoins() {
+  if (!myClan) return;
+  if (clanBalanceSnapshot !== null && balance > clanBalanceSnapshot) {
+    myClan.totalCoins += balance - clanBalanceSnapshot;
+  }
+  clanBalanceSnapshot = balance;
+
+  const coins = document.getElementById("topClanCoins");
+  if (coins) coins.textContent = formatNumber(myClan.totalCoins);
+}
+
+function onTopClanTap() {
+  if (myClan) openClanLeagues();
+  else showScreen("rank");
+}
+
+async function loadMyClan() {
+  if (!initData) return;
+  try {
+    const data = await clanApi("/api/clan/me");
+    myClan = data.clan || null;
+    clanBalanceSnapshot = balance;
+  } catch (error) {
+    console.error("Clan error:", error);
+  }
+  renderTopClan();
+  renderClanCard();
+}
+
+function renderClanCard() {
+  const card = document.getElementById("clanCard");
+  if (!card) return;
+
+  if (!myClan) {
+    card.innerHTML = `
+      <div class="clan-empty">
+        <div style="font-size:44px;">🛡️</div>
+        <div style="font-size:19px;font-weight:950;margin:4px 0;">Siz hali klanda emassiz</div>
+        <p>O‘z klaningizni yarating yoki quyidagi ro‘yxatdan qo‘shiling.</p>
+        <button class="clan-btn primary" style="width:100%;" onclick="openCreateClan()">➕ Klan yaratish</button>
+      </div>`;
+    return;
+  }
+
+  const c = myClan;
+  const members = (c.topMembers || []).map((m, i) => `
+    <div class="clan-member">
+      <div style="width:20px;text-align:center;opacity:.6;">${i + 1}</div>
+      <div class="cm-name">${escapeHtml(m.name)}</div>
+      <div class="cm-earned">${formatNumber(m.earned)}</div>
+    </div>`).join("");
+
+  card.innerHTML = `
+    <div class="clan-head">
+      <div class="clan-avatar">${clanAvatarHtml(c)}</div>
+      <div class="clan-info">
+        <div class="clan-name">${escapeHtml(c.name)}</div>
+        <div class="clan-sub" onclick="event.stopPropagation();openClanLeagues()" style="cursor:pointer;">
+          ${leagueIconHtml(c.league, 16)} ${escapeHtml(c.league.name)} ›
+        </div>
+      </div>
+    </div>
+
+    <div class="clan-stats">
+      <div class="clan-stat"><b>${formatNumber(c.totalCoins)}</b><span>Jami coin</span></div>
+      <div class="clan-stat"><b>${formatNumber(c.members)}</b><span>A’zolar</span></div>
+      <div class="clan-stat"><b>#${formatNumber(c.rank || 0)}</b><span>O‘rin</span></div>
+    </div>
+
+    <div class="clan-actions">
+      <button class="clan-btn primary" onclick="inviteClan()">🔗 Taklif qilish</button>
+      ${c.isOwner ? `<button class="clan-btn" onclick="changeClanPhoto()">🖼 Rasm</button>` : ""}
+      <button class="clan-btn danger" onclick="leaveClan()">Chiqish</button>
+    </div>
+
+    <button class="clan-btn" style="width:100%;margin-top:8px;" onclick="openClanDetail(${c.id})">📊 A’zolar reytingi</button>
+  `;
+}
+
+/* ----- Top 100 klan ----- */
+async function loadRank() {
+  await loadMyClan();
+
+  const list = document.getElementById("rankList");
+
+  try {
+    const response = await fetch("/api/clans/top");
+    const data = await response.json();
+    const clans = data.clans || [];
+
+    if (clans.length === 0) {
+      list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Hali klanlar yo‘q. Birinchi bo‘ling!</div>`;
+      return;
+    }
+
+    list.innerHTML = clans.map(c => {
+      const mine = myClan && myClan.id === c.id;
+      const joinBtn = !myClan
+        ? `<button class="join-btn" onclick="event.stopPropagation();joinClan(${c.id})">Qo‘shilish</button>`
+        : "";
+
+      return `
+        <div class="rank-row clickable${mine ? " mine" : ""}" onclick="openClanDetail(${c.id})">
+          <div style="width:27px;text-align:center;font-weight:900;">${c.rank}</div>
+          <div class="row-avatar">${clanAvatarHtml(c)}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="row-name">${escapeHtml(c.name)}</div>
+            <div class="row-sub">${leagueIconHtml(c.league, 11)} ${escapeHtml(c.league.name)} · 👥 ${formatNumber(c.members)}</div>
+          </div>
+          <div class="row-balance">${formatNumber(c.totalCoins)}</div>
+          ${joinBtn}
+        </div>`;
+    }).join("");
+
+  } catch (error) {
+    console.error("Clans top error:", error);
+  }
+}
+
+/* ----- Klan ichi: top 100 o'yinchi ----- */
+let detailClanId = null;
+let detailPeriod = "day";
+
+async function openClanDetail(id) {
+  detailClanId = id;
+  detailPeriod = "day";
+  document.getElementById("cdTitle").textContent = "🛡️ Klan";
+  document.getElementById("cdHead").innerHTML = "";
+  document.getElementById("clanDetailModal").classList.add("open");
+  await loadClanDetail();
+}
+function closeClanDetail() {
+  document.getElementById("clanDetailModal").classList.remove("open");
+}
+function setClanPeriod(period) {
+  detailPeriod = period;
+  loadClanDetail();
+}
+
+async function loadClanDetail() {
+  document.querySelectorAll(".cd-tab").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.period === detailPeriod);
+  });
+
+  const list = document.getElementById("cdList");
+  list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Loading...</div>`;
+
+  try {
+    const response = await fetch(`/api/clan/${detailClanId}/members?period=${detailPeriod}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "ERROR");
+
+    const c = data.clan;
+    document.getElementById("cdTitle").textContent = c.name;
+
+    const joinBtn = !myClan
+      ? `<button class="clan-btn primary" style="width:100%;margin-top:10px;" onclick="joinClan(${c.id}).then(closeClanDetail)">Klanga qo‘shilish</button>`
+      : "";
+
+    document.getElementById("cdHead").innerHTML = `
+      <div class="clan-head">
+        <div class="clan-avatar">${clanAvatarHtml(c)}</div>
+        <div class="clan-info">
+          <div class="clan-sub">${leagueIconHtml(c.league, 16)} ${escapeHtml(c.league.name)} · #${formatNumber(c.rank || 0)}</div>
+          <div class="clan-sub">🪙 ${formatNumber(c.totalCoins)} · 👥 ${formatNumber(c.members)}</div>
+        </div>
+      </div>${joinBtn}`;
+
+    if (!data.members.length) {
+      list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">A’zolar yo‘q</div>`;
+      return;
+    }
+
+    list.innerHTML = data.members.map(m => `
+      <div class="rank-row">
+        <div style="width:27px;text-align:center;font-weight:900;">${m.rank}</div>
+        <div class="row-avatar">${m.photoUrl ? `<img src="${escapeHtml(m.photoUrl)}" alt="" onerror="this.style.display='none'">` : escapeHtml(m.name.trim().charAt(0).toUpperCase())}</div>
+        <div class="row-name" style="flex:1;min-width:0;">${escapeHtml(m.name)}</div>
+        <div class="row-balance">${formatNumber(m.earned)}</div>
+      </div>`).join("");
+
+  } catch (error) {
+    console.error("Clan detail error:", error);
+    list.innerHTML = `<div style="text-align:center;padding:20px;color:rgba(255,255,255,.45);">Yuklab bo‘lmadi</div>`;
+  }
+}
+
+/* ----- Yaratish / qo'shilish / chiqish ----- */
+function openCreateClan() {
+  clanPhotoMode = "create";
+  clanPhotoData = null;
+  document.getElementById("ccName").value = "";
+  document.getElementById("ccPhotoPreview").innerHTML = "🖼️";
+  document.getElementById("clanCreateModal").classList.add("open");
+}
+function closeCreateClan() {
+  document.getElementById("clanCreateModal").classList.remove("open");
+}
+
+async function submitCreateClan() {
+  const name = document.getElementById("ccName").value.trim();
+  if (name.length < 3 || name.length > 20) {
+    showToast(CLAN_ERRORS.INVALID_NAME);
+    return;
+  }
+
+  const button = document.getElementById("ccSubmit");
+  button.disabled = true;
+
+  try {
+    await clanApi("/api/clan/create", { name, photo: clanPhotoData });
+    closeCreateClan();
+    showToast("✅ Klan yaratildi!");
+    await loadRank();
+  } catch (error) {
+    showToast(CLAN_ERRORS[error.code] || "Xatolik yuz berdi.");
+  }
+
+  button.disabled = false;
+}
+
+async function joinClan(id) {
+  try {
+    await clanApi("/api/clan/join", { clanId: id });
+    showToast("✅ Klanga qo‘shildingiz!");
+    await loadRank();
+  } catch (error) {
+    showToast(CLAN_ERRORS[error.code] || "Xatolik yuz berdi.");
+  }
+}
+
+function leaveClan() {
+  const run = async () => {
+    try {
+      await clanApi("/api/clan/leave");
+      showToast("Klandan chiqdingiz.");
+      await loadRank();
+    } catch (error) {
+      showToast("Xatolik yuz berdi.");
+    }
+  };
+
+  const message = "Klandan chiqmoqchimisiz?";
+  if (tg && typeof tg.showConfirm === "function") {
+    tg.showConfirm(message, ok => { if (ok) run(); });
+  } else if (confirm(message)) {
+    run();
+  }
+}
+
+function inviteClan() {
+  if (!myClan || !myClan.inviteLink) return;
+
+  const text = `🛡️ "${myClan.name}" klaniga qo‘shiling va UZCOIN da birga coin yig‘ing!`;
+  const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(myClan.inviteLink)}&text=${encodeURIComponent(text)}`;
+
+  if (tg && typeof tg.openTelegramLink === "function") {
+    tg.openTelegramLink(shareUrl);
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(myClan.inviteLink).then(() => showToast("🔗 Havola nusxalandi!"));
+  }
+}
+
+/* ----- Klan rasmi ----- */
+function changeClanPhoto() {
+  clanPhotoMode = "update";
+  document.getElementById("clanPhotoInput").click();
+}
+
+function resizeImageToDataUrl(file, size) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function onClanPhotoPicked(input) {
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+
+  try {
+    const dataUrl = await resizeImageToDataUrl(file, 160);
+
+    if (clanPhotoMode === "create") {
+      clanPhotoData = dataUrl;
+      document.getElementById("ccPhotoPreview").innerHTML = `<img src="${dataUrl}" alt="">`;
+    } else {
+      await clanApi("/api/clan/photo", { photo: dataUrl });
+      showToast("✅ Rasm yangilandi!");
+      await loadRank();
+    }
+  } catch (error) {
+    showToast(CLAN_ERRORS[error.code] || "Rasmni yuklab bo‘lmadi.");
+  }
+}
+
+/* ----- Ligalar oynasi (o'yinchi / klan) ----- */
+async function openLeagues() {
+  document.getElementById("lmTitle").textContent = "🏅 Leagues";
+  document.getElementById("leaguesModal").classList.add("open");
+  await loadLeagues("player");
+}
+async function openClanLeagues() {
+  document.getElementById("lmTitle").textContent = "🛡️ Klan ligalari";
+  document.getElementById("leaguesModal").classList.add("open");
+  await loadLeagues("clan");
+}
+function closeLeagues() {
+  document.getElementById("leaguesModal").classList.remove("open");
+}
+
+async function loadLeagues(kind) {
+  try {
+    const isClan = kind === "clan";
+    const response = await fetch(isClan ? "/api/clan-leagues" : "/api/leagues");
+    const data = await response.json();
+    const leagues = data.leagues || [];
+    const container = document.getElementById("leagueList");
+    const currentLevel = isClan
+      ? Number(myClan && myClan.league ? myClan.league.level : 0)
+      : Number(league.level || 1);
+
+    container.innerHTML = leagues.map(item => {
+      const active = Number(item.level) === currentLevel;
+
+      return `
+        <div class="league-row" style="opacity:${active ? "1" : ".62"};">
+          <div class="league-row-icon">${leagueIconHtml(item, 34)}</div>
+          <div class="league-row-name">${escapeHtml(item.name)}${active ? " ✓" : ""}</div>
+          <div class="league-row-min">${formatNumber(item.min)}+</div>
+        </div>`;
+    }).join("");
+
+  } catch (error) {
+    console.error("Leagues error:", error);
+  }
+}
+
+setInterval(() => { if (initData && !document.hidden) loadMyClan(); }, 30000);
+
+/* ENERGY +1 / 0.5 SEC */
+setInterval(() => {
+  if (!initData) return;
+
+  if (energy < maxEnergy) {
+    energy = Math.min(maxEnergy, energy + 1);
+    updateTapUI();
+  }
+}, 500);
+
+/* SERVER SYNC */
+setInterval(async () => {
+  if (!initData) return;
+  if (tapQueue > 0) await sendTaps();
+  await loadUser();
+}, 10000);
+
+/* INIT — vaqtinchalik server xatosi butun ilovani qora ekranda qoldirmaydi */
+async function init() {
+  const loading = document.getElementById("loading");
+  const app = document.getElementById("app");
+  const subscriptionOverlay = document.getElementById("subscriptionOverlay");
+
+  // Har qanday tarmoq so'roviga maksimal kutish vaqti.
+  function waitLimit(promise, ms, fallback = null) {
+    return Promise.race([
+      Promise.resolve(promise).catch(error => {
+        console.error("Init request error:", error);
+        return fallback;
+      }),
+      new Promise(resolve => setTimeout(() => resolve(fallback), ms))
+    ]);
+  }
+
+  try {
+    const telegramUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+
+    if (!telegramUser || !tg.initData) {
+      loading.style.display = "none";
+      app.style.display = "block";
+      showToast("Telegram ma'lumotlari topilmadi. Bot ichidan qayta oching.");
+      return;
+    }
+
+    telegramId = telegramUser.id;
+    initData = tg.initData;
+    firstName = telegramUser.first_name || "Player";
+    username = telegramUser.username || "";
+    photoUrl = telegramUser.photo_url || null;
+
+    updateAvatars();
+
+    // Obuna tekshiruvi vaqtincha ishlamasa ham qora ekran ko'rsatmaymiz.
+    const subscribed = await waitLimit(checkSubscription(false), 8000, null);
+
+    if (subscribed === false) {
+      loading.style.display = "none";
+      showSubscription();
+      return;
+    }
+
+    // Profil, klan va do'stlar mustaqil yuklanadi.
+    // Ulardan bittasi sekin ishlasa ham asosiy menyu ochiladi.
+    updateReferralLink();
+    await waitLimit(
+      Promise.allSettled([
+        loadUser(),
+        loadMyClan(),
+        loadFriends()
+      ]),
+      8000,
+      null
+    );
+
+    loading.style.display = "none";
+
+    // loadUser obuna yo'qligini aniqlagan bo'lsa, obuna oynasini yopib yubormaymiz.
+    if (subscriptionOverlay.style.display !== "block") {
+      app.style.display = "block";
+    }
+
+    if (subscribed === null) {
+      showToast("Server bilan aloqa vaqtincha sust. Qayta urinib ko'ring.");
+    }
+
+  } catch (error) {
+    console.error("INIT ERROR:", error);
+    loading.style.display = "none";
+
+    // Kutilmagan xato ham ilovani butunlay bo'sh qoldirmaydi.
+    if (subscriptionOverlay.style.display !== "block") {
+      app.style.display = "block";
+    }
+    showToast("Ilova to'liq yuklanmadi. Internetni tekshirib qayta urinib ko'ring.");
+  }
+}
+
+/* START */
+init();
+</script>
+</body>
+            </html>
