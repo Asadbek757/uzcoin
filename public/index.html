@@ -652,6 +652,7 @@ let tapInflight = 0;      // serverga yuborilgan, javobi hali kelmagan tap'lar
 let tapSending = false;   // bir vaqtda faqat bitta /api/tap so'rovi
 let tapVersion = 0;       // har tap'da oshadi: eskirgan server javobini aniqlash uchun
 let coinPressTimer = null;
+let userLoaded = false;   // server ma'lumoti kelmaguncha 0 / 300 standart qiymatlar haqiqiy emas
 
 /* HELPERS */
 function formatNumber(value) {
@@ -834,6 +835,7 @@ function reconcileFromServer(serverBalance, serverEnergy) {
 }
 
 function applyUser(user, opts = {}) {
+  userLoaded = true;
   const serverBalance = Number(user.balance || 0);
   const serverEnergy = Number(user.energy || 0);
   maxEnergy = Number(user.maxEnergy || 300);
@@ -980,6 +982,11 @@ function updateTapUI() {
 }
 
 function tapCoin(event) {
+  if (!userLoaded) {
+    showToast("⏳ Ma'lumotlar yuklanmoqda...");
+    return;
+  }
+
   // Har bir bosish uchun joriy Tap Power miqdorida energiya kerak.
   const energyCost = Math.max(1, Number(power) || 1);
   if (energy < energyCost) {
@@ -1729,6 +1736,14 @@ async function init() {
       8000,
       null
     );
+
+    // Server uxlab qolgan (sovuq start) bo'lsa, 0 / 300 ko'rsatib qo'ymaymiz:
+    // ma'lumot kelguncha yuklash ekrani turadi va qayta urinadi.
+    for (let attempt = 0; attempt < 6 && !userLoaded; attempt++) {
+      if (subscriptionOverlay.style.display === "block") break;
+      await new Promise(resolve => setTimeout(resolve, 2500));
+      await waitLimit(loadUser(), 10000, null);
+    }
 
     loading.style.display = "none";
 
